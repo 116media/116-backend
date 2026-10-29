@@ -39,8 +39,8 @@ public class AdminCreateAlbumHandlerTests
         _handler = new AdminCreateAlbumHandler(
             _albumRepositoryMock.Object,
             _artistRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            new AlbumDtoService(fileStorageMock.Object)
+            new AlbumDtoService(fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
