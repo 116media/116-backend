@@ -1229,7 +1229,7 @@ stateDiagram-v2
    `bool ApplyAcceptedRevision(string text, Guid revisionId)` — guards on `Published`, no-ops
    when the text is unchanged, raises `LyricsTextRevisedEvent`. `ArticleComment.Edit` guards on
    `IsDeleted` and enforces the body rule the validator duplicates. The six bulk `Update(...)`
-   methods split into the verbs the use cases actually invoke (`Retitle`, `Recategorize`,
+   methods split into the verbs the use cases actually invoke (`ReviseTitle`, `ReviseCategory`,
    `ReviseBody`, `Reschedule`), which also removes the clear-to-null ambiguity.
 5. **`HasLyrics` becomes derived** (C.2.6). The column, `MarkHasLyrics`/`UnmarkHasLyrics` and
    the three maintenance sites are deleted; the fact is computed at its source:
@@ -1740,10 +1740,10 @@ Per D-f the six bulk setters are gone, replaced by the verbs the use cases actua
 
 | Root | Verbs |
 | --- | --- |
-| `ArticleEntity` | `Retitle(title, slug)`, `ReviseBody(headline, body, orphanedKeys?)`, `Recategorize(categoryId)`, `AssignCommission(customerId, orderItemId, socialBoost)`, `ReviseSeo(metaTitle, metaDescription)` |
-| `VideoEntity` | `Retitle`, `ReviseDescription(description)`, `Recategorize`, `AssignCommission`, `ReviseSeo` |
-| `LyricsEntity` | `Retitle(songTitle, artistName, slug)`, `ReviseText(lyricsText, language)`, `Recategorize`, `Relink(videoId)`, `AssignCommission(customerId, orderItemId)`, `ReviseSeo(metaTitle, metaDescription, structuredData)` |
-| `CategoryEntity` | `Rename(name, slug)`, `Redescribe(description)`, `Reclassify(isGossip, isExclusive, isDefaultForLyrics)` |
+| `ArticleEntity` | `ReviseTitle(title, slug)`, `ReviseBody(headline, body, orphanedKeys?)`, `ReviseCategory(categoryId)`, `AssignCommission(customerId, orderItemId, socialBoost)`, `ReviseSeo(metaTitle, metaDescription)` |
+| `VideoEntity` | `ReviseTitle`, `ReviseDescription(description)`, `ReviseCategory`, `AssignCommission`, `ReviseSeo` |
+| `LyricsEntity` | `ReviseTitle(songTitle, artistName, slug)`, `ReviseText(lyricsText, language)`, `ReviseCategory`, `ReviseVideoLink(videoId)`, `AssignCommission(customerId, orderItemId)`, `ReviseSeo(metaTitle, metaDescription, structuredData)` |
+| `CategoryEntity` | `Rename(name, slug)`, `ReviseDescription(description)`, `ReviseFeedPlacement(isGossip, isExclusive, isDefaultForLyrics)` |
 | `ArtistEntity` | `Rename(name)`, `ReviseProfile(bio, realName, aliases, birthdate, hometown, today)` |
 | `AlbumEntity` | `Rename(name)`, `SetCoverImage(coverImageFileId)`, `ReviseRelease(releaseYear, label, releaseType)` |
 
@@ -1766,7 +1766,7 @@ Two ambiguities die with the bulk signatures. `AdminUpdateAlbumHandler` had to r
 `album.CoverImageFileId` into `Update` so the edit would not null it, and
 `AdminUploadAlbumCoverHandler` had to re-pass the name, year, label and release type to set only
 the cover; both now call the one verb they mean (`ReviseRelease`, `SetCoverImage`). The Lyrics
-verbs also split `ValidateRequiredFields`: `Retitle` guards the song title, artist name and slug,
+verbs also split `ValidateRequiredFields`: `ReviseTitle` guards the song title, artist name and slug,
 `ReviseText` guards the text, and each guard now fires on the edit that can actually violate it.
 
 ### C.10 What 15.15 changed — the counters are read-only in memory
