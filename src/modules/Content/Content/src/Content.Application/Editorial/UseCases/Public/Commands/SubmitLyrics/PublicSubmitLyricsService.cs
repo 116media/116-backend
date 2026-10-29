@@ -13,13 +13,14 @@ namespace _116.Content.Application.Editorial.UseCases.Public.Commands.SubmitLyri
 /// <param name="artistRepository">Repository resolving the submitter's own artist profile.</param>
 /// <param name="categoryRepository">Repository resolving the default lyrics category.</param>
 /// <param name="lyricsRepository">Repository checking the slug and staging the lyrics.</param>
+/// <param name="contentSlugRepository">Repository claiming the slug the lyrics publish under.</param>
 /// <param name="i18n">Single i18n entry point for the Content module.</param>
 public class PublicSubmitLyricsService(
     IArtistRepository artistRepository,
     ICategoryRepository categoryRepository,
     ILyricsRepository lyricsRepository,
-    ContentI18n i18n,
-    IContentSlugRepository contentSlugRepository
+    IContentSlugRepository contentSlugRepository,
+    ContentI18n i18n
 ) : IPublicSubmitLyricsService
 {
     /// <inheritdoc />
