@@ -82,7 +82,7 @@ public class PublicLyricsPageServiceTests
         VideoEntity video = VideoFactory.CreateWithSlug(categoryId, "video-slug");
         ArtistEntity artist = ArtistFactory.Create("Name", "artist-slug");
         LyricsEntity lyrics = LyricsFactory.Create(categoryId);
-        lyrics.Relink(videoId: video.Id);
+        lyrics.ReviseVideoLink(videoId: video.Id);
         lyrics.LinkArtist(artistId: artist.Id);
         _videoRepositoryMock.SetupGetByIdAsync(video.Id, video);
         _artistRepositoryMock.SetupGetByIdAsync(artist.Id, artist);
