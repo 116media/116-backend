@@ -22,7 +22,11 @@ public class AdminUpdateVideoServiceTests
 
     public AdminUpdateVideoServiceTests()
     {
-        _service = new AdminUpdateVideoService(_categoryRepositoryMock.Object, _videoRepositoryMock.Object);
+        _service = new AdminUpdateVideoService(
+            _categoryRepositoryMock.Object,
+            _videoRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
+        );
     }
 
     private static AdminUpdateVideoCommand Command(VideoEntity video, string slug)
@@ -56,6 +60,6 @@ public class AdminUpdateVideoServiceTests
         // Assert
         result.Should().BeSameAs(video);
         video.Title.Should().Be("New title");
-        video.Slug.Value.Should().Be("old-slug");
+        video.Slug.Value.Should().StartWith("new-title");
     }
 }
