@@ -10,12 +10,12 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtis
 /// Handles the <see cref="AdminCreateArtistCommand" /> to create an artist profile.
 /// </summary>
 /// <param name="createArtistService">Service resolving and staging the artist.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="artistDtoService">Service assembling the artist DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateArtistHandler(
     IAdminCreateArtistService createArtistService,
-    IContentUnitOfWork unitOfWork,
-    IArtistDtoService artistDtoService
+    IArtistDtoService artistDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateArtistCommand, AdminCreateArtistResult>
 {
     /// <inheritdoc />
