@@ -12,12 +12,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.UpdateCategor
 /// Handles the <see cref="AdminUpdateCategoryPricingCommand" /> to change a category's price for a tier.
 /// </summary>
 /// <param name="categoryRepository">Repository loading the category aggregate.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="pricingDtoService">Service assembling the updated pricing row.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateCategoryPricingHandler(
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryPricingDtoService pricingDtoService
+    ICategoryPricingDtoService pricingDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateCategoryPricingCommand, AdminUpdateCategoryPricingResult>
 {
     /// <inheritdoc />
