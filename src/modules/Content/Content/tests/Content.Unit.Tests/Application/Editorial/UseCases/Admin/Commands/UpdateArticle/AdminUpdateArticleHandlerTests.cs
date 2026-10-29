@@ -54,8 +54,8 @@ public class AdminUpdateArticleHandlerTests : BaseContentHandlerTest
                 MockContentSlugRepository.Create().Object
             ),
             _articleRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateArticleDtoService(_fileStorageMock.Object)
+            CreateArticleDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
