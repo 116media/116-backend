@@ -22,7 +22,11 @@ public class AdminCreateVideoServiceTests
 
     public AdminCreateVideoServiceTests()
     {
-        _service = new AdminCreateVideoService(_categoryRepositoryMock.Object, _videoRepositoryMock.Object);
+        _service = new AdminCreateVideoService(
+            _categoryRepositoryMock.Object,
+            _videoRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
+        );
     }
 
     private static AdminCreateVideoCommand Command(Guid categoryId, DateTimeOffset? shootingScheduledAt = null)
