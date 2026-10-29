@@ -24,6 +24,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetLyricsBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<ILyricsRepository> _lyricsRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<IVideoRepository> _videoRepositoryMock;
     private readonly Mock<IArtistRepository> _artistRepositoryMock;
     private readonly Mock<IAlbumRepository> _albumRepositoryMock;
@@ -50,7 +51,8 @@ public class PublicGetLyricsBySlugHandlerTests : BaseContentHandlerTest
                 _streamingLinkRepositoryMock.Object,
                 _lyricsRepositoryMock.Object
             ),
-            CreateLyricsDtoService(fileStorageMock.Object, userLookupMock.Object)
+            CreateLyricsDtoService(fileStorageMock.Object, userLookupMock.Object),
+            _contentSlugRepositoryMock.Object
         );
     }
 
