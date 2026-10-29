@@ -17,21 +17,21 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.AttachYoutu
 /// <param name="videoRepository">
 /// Repository for video data access operations.
 /// </param>
-/// <param name="unitOfWork">
+/// <param name="fileStorage">
 /// Unit of Work for managing database transactions.
 /// </param>
-/// <param name="fileStorage">
+/// <param name="mapper">
 /// Repository for resolving file URLs during DTO mapping.
 /// </param>
-/// <param name="mapper">
+/// <param name="videoDtoService">Builds video projections with their thumbnails resolved.</param>
 /// Mapster mapper for entity-to-DTO transformations.
 /// </param>
-/// <param name="videoDtoService">Builds video projections with their thumbnails resolved.</param>
+/// <param name="unitOfWork">
 /// <param name="timeProvider">Clock the shooting-schedule guard compares against.</param>
 public class AdminAttachYoutubeVideoUrlHandler(
     IVideoRepository videoRepository,
-    IContentUnitOfWork unitOfWork,
     IVideoDtoService videoDtoService,
+    IContentUnitOfWork unitOfWork,
     TimeProvider timeProvider
 ) : ICommandHandler<AdminAttachYoutubeVideoUrlCommand, AdminAttachYoutubeVideoUrlResult>
 {
