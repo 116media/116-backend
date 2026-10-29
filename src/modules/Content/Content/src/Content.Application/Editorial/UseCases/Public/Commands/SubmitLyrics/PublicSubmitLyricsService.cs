@@ -3,6 +3,7 @@ using _116.Content.Application.Shared.Errors.Facade;
 using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Public.Commands.SubmitLyrics;
 
@@ -17,7 +18,8 @@ public class PublicSubmitLyricsService(
     IArtistRepository artistRepository,
     ICategoryRepository categoryRepository,
     ILyricsRepository lyricsRepository,
-    ContentI18n i18n
+    ContentI18n i18n,
+    IContentSlugRepository contentSlugRepository
 ) : IPublicSubmitLyricsService
 {
     /// <inheritdoc />
@@ -45,8 +47,12 @@ public class PublicSubmitLyricsService(
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.SongTitle,
-            isTakenAsync: async (candidate, ct) =>
-                await lyricsRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Lyrics,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             cancellationToken: cancellationToken
         );
 
@@ -64,6 +70,13 @@ public class PublicSubmitLyricsService(
         lyrics.LinkArtist(artistId: ownedArtist.Id);
 
         await lyricsRepository.AddAsync(lyrics: lyrics, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Lyrics,
+            contentId: lyrics.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
 
         return lyrics;
     }
