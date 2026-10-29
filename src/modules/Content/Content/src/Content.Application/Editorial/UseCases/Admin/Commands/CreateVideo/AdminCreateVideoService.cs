@@ -2,6 +2,7 @@ using _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateVideo.Con
 using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateVideo;
 
@@ -10,8 +11,11 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateVideo
 /// </summary>
 /// <param name="categoryRepository">Repository validating the category.</param>
 /// <param name="videoRepository">Repository checking the slug and staging the video.</param>
-public class AdminCreateVideoService(ICategoryRepository categoryRepository, IVideoRepository videoRepository)
-    : IAdminCreateVideoService
+public class AdminCreateVideoService(
+    ICategoryRepository categoryRepository,
+    IVideoRepository videoRepository,
+    IContentSlugRepository contentSlugRepository
+) : IAdminCreateVideoService
 {
     /// <inheritdoc />
     public async Task<VideoEntity> CreateAsync(AdminCreateVideoCommand command, CancellationToken cancellationToken)
@@ -20,8 +24,12 @@ public class AdminCreateVideoService(ICategoryRepository categoryRepository, IVi
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.Title,
-            isTakenAsync: async (candidate, ct) =>
-                await videoRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Video,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             unique: true,
             cancellationToken: cancellationToken
         );
@@ -52,6 +60,13 @@ public class AdminCreateVideoService(ICategoryRepository categoryRepository, IVi
         }
 
         await videoRepository.AddAsync(video: video, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Video,
+            contentId: video.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
 
         return video;
     }
