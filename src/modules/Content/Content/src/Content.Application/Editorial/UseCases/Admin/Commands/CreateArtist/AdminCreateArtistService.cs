@@ -13,8 +13,8 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtis
 /// <param name="timeProvider">Clock the birthdate guard reads today from.</param>
 public class AdminCreateArtistService(
     IArtistRepository artistRepository,
-    TimeProvider timeProvider,
-    IContentSlugRepository contentSlugRepository
+    IContentSlugRepository contentSlugRepository,
+    TimeProvider timeProvider
 ) : IAdminCreateArtistService
 {
     /// <inheritdoc />
