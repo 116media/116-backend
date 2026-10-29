@@ -355,8 +355,8 @@ public class CategoryRepositoryTests : BaseRepositoryTest
         await seedContext.SaveChangesAsync();
 
         var category = CategoryFactory.Create(contentType.Id, "Gossip Category", "gossip-category");
-        category.Redescribe("Gossip description");
-        category.Reclassify(isGossip: true, isExclusive: false, isDefaultForLyrics: false);
+        category.ReviseDescription("Gossip description");
+        category.ReviseFeedPlacement(isGossip: true, isExclusive: false, isDefaultForLyrics: false);
         seedContext.Categories.Add(category);
         await seedContext.SaveChangesAsync();
 
