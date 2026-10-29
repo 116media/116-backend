@@ -11,11 +11,11 @@ public partial class ShortVideoEntity
 {
     /// <summary>
     /// Retitles the short and relinks it to its parent video. The slug follows the title through
-    /// <see cref="Reslug" />, which the caller applies once the old slug is in history.
+    /// <see cref="ReviseSlug" />, which the caller applies once the old slug is in history.
     /// </summary>
     /// <param name="title">The new display title.</param>
     /// <param name="videoId">Optional parent full video ID. <c>null</c> to make standalone.</param>
-    public void Retitle(string title, Guid? videoId)
+    public void ReviseTitle(string title, Guid? videoId)
     {
         if (string.IsNullOrWhiteSpace(value: title))
         {
@@ -58,7 +58,7 @@ public partial class ShortVideoEntity
     /// </summary>
     /// <param name="slug">The slug to serve the short under from now on.</param>
     /// <returns><c>true</c> if the slug changed; otherwise <c>false</c>.</returns>
-    public bool Reslug(string slug)
+    public bool ReviseSlug(string slug)
     {
         if (Slug.Value == slug)
         {
