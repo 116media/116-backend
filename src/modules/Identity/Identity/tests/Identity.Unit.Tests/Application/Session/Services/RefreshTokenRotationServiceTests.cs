@@ -59,10 +59,10 @@ public class RefreshTokenRotationServiceTests : IDisposable
             _sessionRepositoryMock.Object,
             _refreshTokenServiceMock.Object,
             _tokenStateRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             sessionErrors,
             TimeProvider.System,
-            NullLogger<RefreshTokenRotationService>.Instance
+            NullLogger<RefreshTokenRotationService>.Instance,
+            _unitOfWorkMock.Object
         );
     }
 
