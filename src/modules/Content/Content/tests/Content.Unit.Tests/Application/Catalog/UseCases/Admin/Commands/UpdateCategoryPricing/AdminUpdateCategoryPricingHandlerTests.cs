@@ -36,8 +36,8 @@ public class AdminUpdateCategoryPricingHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _handler = new AdminUpdateCategoryPricingHandler(
             _categoryRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            new CategoryPricingDtoService(Mapper, _pricingTierRepositoryMock.Object)
+            new CategoryPricingDtoService(Mapper, _pricingTierRepositoryMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
