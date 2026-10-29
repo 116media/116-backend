@@ -12,13 +12,13 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.CreateCategor
 /// </summary>
 /// <param name="createCategoryService">Service resolving and staging the category.</param>
 /// <param name="categoryRepository">Repository reloading the committed category.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="categoryDtoService">Service assembling the category DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateCategoryHandler(
     IAdminCreateCategoryService createCategoryService,
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryDtoService categoryDtoService
+    ICategoryDtoService categoryDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateCategoryCommand, AdminCreateCategoryResult>
 {
     /// <inheritdoc />
