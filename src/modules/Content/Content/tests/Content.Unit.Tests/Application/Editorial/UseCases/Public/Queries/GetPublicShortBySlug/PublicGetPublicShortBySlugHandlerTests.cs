@@ -25,6 +25,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IShortVideoRepository> _shortVideoRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<IUserLookupService> _userLookupMock;
     private readonly Mock<IFileStorageService> _fileStorageMock;
     private readonly PublicGetPublicShortBySlugHandler _handler;
@@ -40,7 +41,8 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
 
         _handler = new PublicGetPublicShortBySlugHandler(
             _shortVideoRepositoryMock.Object,
-            CreateShortVideoDtoService(_fileStorageMock.Object, _userLookupMock.Object)
+            CreateShortVideoDtoService(_fileStorageMock.Object, _userLookupMock.Object),
+            _contentSlugRepositoryMock.Object
         );
     }
 
@@ -79,7 +81,7 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
     }
 
     [Fact]
-    public async Task Handle_WhenShortVideoExistsButInactive_ShouldThrowNotFoundException()
+    public async Task Handle_WhenShortVideoExistsButInactive_ShouldThrowGoneException()
     {
         // Arrange
         ShortVideoEntity inactiveShortVideo = ShortVideoFactory.CreateInactive();
@@ -91,8 +93,8 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
         // Act
         Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
 
-        // Assert
-        await act.Should().ThrowAsync<NotFoundException>();
+        // Assert — the short existed and was withdrawn, which is 410 rather than 404
+        await act.Should().ThrowAsync<GoneException>();
     }
 
     [Fact]
