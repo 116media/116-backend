@@ -10,12 +10,12 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateArtic
 /// Handles the <see cref="AdminUpdateArticleSeoCommand" /> to revise an article's SEO fields.
 /// </summary>
 /// <param name="articleRepository">Repository loading and reloading the article.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="articleDtoService">Service assembling the article detail.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateArticleSeoHandler(
     IArticleRepository articleRepository,
-    IContentUnitOfWork unitOfWork,
-    IArticleDtoService articleDtoService
+    IArticleDtoService articleDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateArticleSeoCommand, AdminUpdateArticleSeoResult>
 {
     /// <inheritdoc />
