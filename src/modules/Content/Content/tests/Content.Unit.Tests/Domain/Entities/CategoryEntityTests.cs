@@ -82,7 +82,7 @@ public class CategoryEntityTests
 
     #endregion
 
-    #region Rename / Redescribe
+    #region Rename / ReviseDescription
     [Fact]
     public void Rename_WithTheSameValues_ShouldReportUnchangedAndRaiseNothing()
     {
@@ -102,7 +102,7 @@ public class CategoryEntityTests
         Guid contentTypeId = Guid.NewGuid();
         CategoryEntity category = CategoryFactory.Create(contentTypeId);
 
-        bool changed = category.Redescribe("New description");
+        bool changed = category.ReviseDescription("New description");
 
         changed.Should().BeTrue();
         category.Description.Should().Be("New description");
@@ -114,7 +114,7 @@ public class CategoryEntityTests
         Guid contentTypeId = Guid.NewGuid();
         CategoryEntity category = CategoryFactory.Create(contentTypeId);
 
-        bool changed = category.Redescribe(category.Description);
+        bool changed = category.ReviseDescription(category.Description);
 
         changed.Should().BeFalse();
     }
@@ -222,7 +222,7 @@ public class CategoryEntityTests
 
     #endregion
 
-    #region Reclassify IsExclusive
+    #region ReviseFeedPlacement IsExclusive
 
     [Fact]
     public void Reclassify_SetsIsExclusive()
@@ -230,7 +230,7 @@ public class CategoryEntityTests
         Guid contentTypeId = Guid.NewGuid();
         CategoryEntity category = CategoryFactory.Create(contentTypeId);
 
-        category.Reclassify(isGossip: false, isExclusive: true, isDefaultForLyrics: false);
+        category.ReviseFeedPlacement(isGossip: false, isExclusive: true, isDefaultForLyrics: false);
 
         category.IsExclusive.Should().BeTrue();
     }
@@ -413,7 +413,7 @@ public class CategoryEntityTests
         Guid contentTypeId = Guid.NewGuid();
         CategoryEntity category = CategoryFactory.Create(contentTypeId);
 
-        category.Reclassify(isGossip: false, isExclusive: false, isDefaultForLyrics: true);
+        category.ReviseFeedPlacement(isGossip: false, isExclusive: false, isDefaultForLyrics: true);
 
         category.IsDefaultForLyrics.Should().BeTrue();
     }
@@ -460,8 +460,8 @@ public class CategoryEntityTests
 
         // Act
         entity.Rename("Culture");
-        entity.Redescribe("Another description");
-        entity.Reclassify(isGossip: true, isExclusive: false, isDefaultForLyrics: false);
+        entity.ReviseDescription("Another description");
+        entity.ReviseFeedPlacement(isGossip: true, isExclusive: false, isDefaultForLyrics: false);
 
         // Assert
         entity.DomainEvents.OfType<CategoryChangedEvent>().Should().ContainSingle();
