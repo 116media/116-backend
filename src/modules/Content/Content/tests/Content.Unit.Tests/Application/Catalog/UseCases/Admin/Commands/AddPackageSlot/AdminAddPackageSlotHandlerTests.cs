@@ -35,8 +35,8 @@ public class AdminAddPackageSlotHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _handler = new AdminAddPackageSlotHandler(
             new AdminAddPackageSlotService(_packageRepositoryMock.Object, _categoryRepositoryMock.Object),
-            _unitOfWorkMock.Object,
-            CreatePackageDtoService()
+            CreatePackageDtoService(),
+            _unitOfWorkMock.Object
         );
     }
 
