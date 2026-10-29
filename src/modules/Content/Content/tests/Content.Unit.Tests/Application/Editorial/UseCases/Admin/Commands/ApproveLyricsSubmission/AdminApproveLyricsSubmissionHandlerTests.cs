@@ -40,9 +40,9 @@ public class AdminApproveLyricsSubmissionHandlerTests
         _handler = new AdminApproveLyricsSubmissionHandler(
             new AdminApproveLyricsSubmissionService(
                 _submissionRepositoryMock.Object,
-                _lyricsRepositoryMock.Object,
                 _categoryRepositoryMock.Object,
-                _i18n
+                _i18n,
+                MockContentSlugRepository.Create().Object
             ),
             _lyricsRepositoryMock.Object,
             _unitOfWorkMock.Object
