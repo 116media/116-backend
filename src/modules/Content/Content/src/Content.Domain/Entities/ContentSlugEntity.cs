@@ -71,10 +71,11 @@ public class ContentSlugEntity : Entity<Guid>
     }
 
     /// <summary>
-    /// Retires this slug, leaving the row in place so the old URL keeps resolving.
+    /// Drops this slug from being the current one, leaving the row in place so the old URL
+    /// keeps resolving.
     /// </summary>
     /// <returns><c>true</c> if the slug was current; otherwise <c>false</c>.</returns>
-    public bool Retire()
+    public bool ClearCurrent()
     {
         if (!IsCurrent)
         {
