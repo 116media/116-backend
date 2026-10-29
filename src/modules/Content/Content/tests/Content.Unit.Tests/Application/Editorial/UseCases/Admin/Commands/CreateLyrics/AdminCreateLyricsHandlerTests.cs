@@ -54,7 +54,8 @@ public class AdminCreateLyricsHandlerTests : BaseContentHandlerTest
             new AdminCreateLyricsService(
                 _categoryRepositoryMock.Object,
                 _lyricsRepositoryMock.Object,
-                _videoRepositoryMock.Object
+                _videoRepositoryMock.Object,
+                MockContentSlugRepository.Create().Object
             ),
             _lyricsRepositoryMock.Object,
             _unitOfWorkMock.Object,
