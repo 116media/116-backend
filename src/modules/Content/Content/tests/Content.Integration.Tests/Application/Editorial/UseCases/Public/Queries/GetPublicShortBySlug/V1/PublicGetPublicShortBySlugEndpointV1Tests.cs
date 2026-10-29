@@ -36,7 +36,7 @@ public class PublicGetPublicShortBySlugEndpointV1Tests(PostgresFixture db) : Bas
     }
 
     [Fact]
-    public async Task GetShortBySlug_WithInactiveShort_ReturnsNotFound()
+    public async Task GetShortBySlug_WithInactiveShort_ReturnsGone()
     {
         ShortVideoEntity shortVideo = await SeedAsync<ContentDbContext, ShortVideoEntity>(ctx =>
         {
@@ -49,9 +49,10 @@ public class PublicGetPublicShortBySlugEndpointV1Tests(PostgresFixture db) : Bas
 
         var response = await Client.GetAsync($"{ApiRoutes.Public.Shorts}/{shortVideo.Slug}");
 
-        await response.ShouldBeProblem<NotFoundException>(
-            HttpStatusCode.NotFound,
-            Localized<SharedExceptionMessage>(m => m.EntityNotFound("ShortVideo"))
+        // the short existed and was withdrawn, so crawlers drop it rather than keep retrying
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("ShortVideo"))
         );
     }
 
