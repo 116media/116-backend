@@ -91,6 +91,17 @@ public static partial class SlugHelper
         throw new InvalidOperationException($"No slug available for '{name}' after {MaxSuffixAttempts} attempts.");
     }
 
+    /// <summary>
+    /// Strips the random suffix a unique slug carries, so a slug can be compared against a title
+    /// without every save looking like a rename.
+    /// </summary>
+    /// <param name="slug">The stored slug.</param>
+    /// <returns>The slug without its generated suffix.</returns>
+    public static string BaseOf(string slug)
+    {
+        return UniqueSuffixRegex().Replace(slug, string.Empty);
+    }
+
     private static string GenerateSuffix()
     {
         var result = new char[UniqueSuffixLength];
@@ -120,6 +131,12 @@ public static partial class SlugHelper
     /// </summary>
     [GeneratedRegex(@"[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff_]+")]
     private static partial Regex WhitespaceRegex();
+
+    /// <summary>
+    /// Matches the trailing random suffix <see cref="ToUniqueSlug" /> appends.
+    /// </summary>
+    [GeneratedRegex(@"-[a-z0-9]{8}$")]
+    private static partial Regex UniqueSuffixRegex();
 
     /// <summary>
     /// Matches two or more consecutive hyphens for collapsing.
