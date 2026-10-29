@@ -17,14 +17,14 @@ namespace _116.Identity.Application.Session.EventHandlers;
 /// credential is circulating, so every session of the account is treated as suspect.
 /// </summary>
 /// <param name="sessionRepository">Repository revoking the user's sessions.</param>
-/// <param name="unitOfWork">Unit of Work committing the revocation.</param>
 /// <param name="userLookupService">Lookup resolving the recipient's name and address by id.</param>
+/// <param name="unitOfWork">Unit of Work committing the revocation.</param>
 /// <param name="messageDispatcher">Dispatcher routing the security alert to its recipients.</param>
 /// <param name="logger">Logger recording skipped email deliveries.</param>
 public class RefreshTokenReplaySecurityHandler(
     ISessionRepository sessionRepository,
-    IIdentityUnitOfWork unitOfWork,
     IUserLookupService userLookupService,
+    IIdentityUnitOfWork unitOfWork,
     IEmailDispatcher messageDispatcher,
     ILogger<RefreshTokenReplaySecurityHandler> logger
 ) : IDomainEventHandler<RefreshTokenReplayDetectedEvent>
