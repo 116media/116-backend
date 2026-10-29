@@ -53,8 +53,8 @@ public class AdminPinCategoryToFeedHandlerTests : BaseContentHandlerTest
                 TimeProvider.System
             ),
             _categoryRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateCategoryDtoService(_fileStorageMock.Object)
+            CreateCategoryDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
