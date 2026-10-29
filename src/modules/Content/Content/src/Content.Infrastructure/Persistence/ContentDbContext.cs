@@ -268,6 +268,11 @@ public class ContentDbContext(DbContextOptions<ContentDbContext> options) : DbCo
     public DbSet<SearchDocument> SearchDocuments => Set<SearchDocument>();
 
     /// <summary>
+    /// Gets every slug content has been published under, current and retired alike.
+    /// </summary>
+    public DbSet<ContentSlugEntity> ContentSlugs => Set<ContentSlugEntity>();
+
+    /// <summary>
     /// Maps PostgreSQL's ts_rank_cd so relevance can be projected and ordered in LINQ.
     /// </summary>
     /// <param name="vector">The indexed search vector.</param>
