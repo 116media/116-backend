@@ -40,10 +40,10 @@ public partial class AdminUpdateArticleService(
             .Select(img => img.StorageKey)
             .ToList();
 
-        article.Recategorize(categoryId: command.CategoryId);
-        article.Retitle(title: command.Title);
-
+        article.ReviseCategory(categoryId: command.CategoryId);
+        article.ReviseTitle(title: command.Title);
         await ApplyRenamedSlugAsync(article: article, title: command.Title, cancellationToken: cancellationToken);
+
         article.ReviseBody(
             headline: command.Headline,
             body: command.Body,
@@ -92,7 +92,7 @@ public partial class AdminUpdateArticleService(
             cancellationToken: cancellationToken
         );
 
-        article.Reslug(slug: slug);
+        article.ReviseSlug(slug: slug);
 
         await contentSlugRepository.RecordAsync(
             contentType: EnumCoreContentType.Article,
