@@ -21,7 +21,11 @@ public class AdminCreateArtistServiceTests
 
     public AdminCreateArtistServiceTests()
     {
-        _service = new AdminCreateArtistService(_artistRepositoryMock.Object, TimeProvider.System);
+        _service = new AdminCreateArtistService(
+            _artistRepositoryMock.Object,
+            TimeProvider.System,
+            MockContentSlugRepository.Create().Object
+        );
     }
 
     private static AdminCreateArtistCommand Command() => new("Name", null, null, null, null, null);
