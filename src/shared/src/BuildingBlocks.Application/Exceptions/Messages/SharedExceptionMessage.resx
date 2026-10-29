@@ -16,7 +16,7 @@
     <value>Rate limit exceeded. Please try again in {0} seconds.</value>
   </data>
   <data name="EntityGone" xml:space="preserve">
-    <value>This {0} is no longer available.</value>
+    <value>Could not show {0}: it is no longer available.</value>
   </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>Could not find {0}.</value>
