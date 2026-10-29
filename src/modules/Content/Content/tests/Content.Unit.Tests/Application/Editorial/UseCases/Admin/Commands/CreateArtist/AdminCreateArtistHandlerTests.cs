@@ -39,11 +39,11 @@ public class AdminCreateArtistHandlerTests : BaseContentHandlerTest
         _handler = new AdminCreateArtistHandler(
             new AdminCreateArtistService(
                 _artistRepositoryMock.Object,
-                TimeProvider.System,
-                MockContentSlugRepository.Create().Object
+                MockContentSlugRepository.Create().Object,
+                TimeProvider.System
             ),
-            _unitOfWorkMock.Object,
-            new ArtistDtoService(fileStorageMock.Object)
+            new ArtistDtoService(fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
