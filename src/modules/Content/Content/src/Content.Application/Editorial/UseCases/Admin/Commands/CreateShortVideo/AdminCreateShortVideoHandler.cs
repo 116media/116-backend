@@ -12,13 +12,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateShort
 /// Handles the <see cref="AdminCreateShortVideoCommand" /> to create a short, standalone or as a teaser of a video.
 /// </summary>
 /// <param name="shortVideoRepository">Repository checking the slug, staging and reloading the short.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="shortVideoDtoService">Service assembling the short DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateShortVideoHandler(
     IShortVideoRepository shortVideoRepository,
-    IContentUnitOfWork unitOfWork,
     IShortVideoDtoService shortVideoDtoService,
-    IContentSlugRepository contentSlugRepository
+    IContentSlugRepository contentSlugRepository,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateShortVideoCommand, AdminCreateShortVideoResult>
 {
     /// <inheritdoc />
