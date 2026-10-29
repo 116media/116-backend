@@ -11,14 +11,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.ApproveLyri
 /// Resolves the approval for the admin approve-submission use case.
 /// </summary>
 /// <param name="submissionRepository">Repository loading the submission.</param>
-/// <param name="lyricsRepository">Repository checking the slug.</param>
 /// <param name="categoryRepository">Repository resolving the default lyrics category.</param>
 /// <param name="i18n">Single i18n entry point for the Content module.</param>
 public class AdminApproveLyricsSubmissionService(
     ILyricsSubmissionRepository submissionRepository,
-    ILyricsRepository lyricsRepository,
     ICategoryRepository categoryRepository,
-    ContentI18n i18n
+    ContentI18n i18n,
+    IContentSlugRepository contentSlugRepository
 ) : IAdminApproveLyricsSubmissionService
 {
     /// <inheritdoc />
@@ -40,8 +39,12 @@ public class AdminApproveLyricsSubmissionService(
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: submission.SongTitle,
-            isTakenAsync: async (candidate, ct) =>
-                await lyricsRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Lyrics,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             cancellationToken: cancellationToken
         );
 
@@ -65,6 +68,13 @@ public class AdminApproveLyricsSubmissionService(
             language: submission.Language,
             slug: slug,
             authorId: reviewerId
+        );
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Lyrics,
+            contentId: lyrics.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
         );
 
         return new ApprovedSubmissionData(Submission: submission, Lyrics: lyrics);
