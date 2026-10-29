@@ -1,3 +1,5 @@
+using _116.BuildingBlocks.Infrastructure.Extensions;
+using _116.Content.Application.Editorial.Specifications;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
 using _116.Content.Domain.Enums;
@@ -19,11 +21,13 @@ public class ContentSlugRepository(ContentDbContext context) : IContentSlugRepos
         CancellationToken cancellationToken = default
     )
     {
-        return await context
+        var specification = new ContentSlugByNamespaceSpecification(contentType: contentType, slug: slug);
+
+        ContentSlugEntity? row = await context
             .ContentSlugs.AsNoTracking()
-            .Where(row => row.ContentType == contentType && row.Slug == slug)
-            .Select(row => (Guid?)row.ContentId)
-            .FirstOrDefaultAsync(cancellationToken: cancellationToken);
+            .FirstOrDefaultBySpecificationAsync(specification: specification, cancellationToken: cancellationToken);
+
+        return row?.ContentId;
     }
 
     /// <inheritdoc />
@@ -33,9 +37,11 @@ public class ContentSlugRepository(ContentDbContext context) : IContentSlugRepos
         CancellationToken cancellationToken = default
     )
     {
+        var specification = new ContentSlugByNamespaceSpecification(contentType: contentType, slug: slug);
+
         return await context
             .ContentSlugs.AsNoTracking()
-            .AnyAsync(row => row.ContentType == contentType && row.Slug == slug, cancellationToken: cancellationToken);
+            .AnyBySpecificationAsync(specification: specification, cancellationToken: cancellationToken);
     }
 
     /// <inheritdoc />
@@ -45,8 +51,10 @@ public class ContentSlugRepository(ContentDbContext context) : IContentSlugRepos
         CancellationToken cancellationToken = default
     )
     {
-        return await context.ContentSlugs.FirstOrDefaultAsync(
-            row => row.ContentType == contentType && row.ContentId == contentId && row.IsCurrent,
+        var specification = new CurrentContentSlugSpecification(contentType: contentType, contentId: contentId);
+
+        return await context.ContentSlugs.FirstOrDefaultBySpecificationAsync(
+            specification: specification,
             cancellationToken: cancellationToken
         );
     }
@@ -70,7 +78,7 @@ public class ContentSlugRepository(ContentDbContext context) : IContentSlugRepos
             return;
         }
 
-        current?.Retire();
+        current?.ClearCurrent();
 
         await context.ContentSlugs.AddAsync(
             entity: ContentSlugEntity.Create(contentType: contentType, contentId: contentId, slug: slug),
