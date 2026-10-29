@@ -21,7 +21,7 @@ public class ContentDbContextTests
     /// separately so a reflection query that stops matching cannot turn the theories below into
     /// silently passing runs with zero cases.
     /// </summary>
-    private const int DomainEntityCount = 49;
+    private const int DomainEntityCount = 50;
 
     /// <summary>
     /// The namespace a type must sit in to count as a Content domain entity.
