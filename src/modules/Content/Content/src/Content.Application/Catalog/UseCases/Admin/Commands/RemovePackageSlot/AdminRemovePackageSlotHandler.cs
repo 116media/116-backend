@@ -13,12 +13,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.RemovePackage
 /// Handles the <see cref="AdminRemovePackageSlotCommand" /> to remove a slot from a package.
 /// </summary>
 /// <param name="packageRepository">Repository for package data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="packageDtoService">Builds package projections with their categories resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminRemovePackageSlotHandler(
     IPackageRepository packageRepository,
-    IContentUnitOfWork unitOfWork,
-    IPackageDtoService packageDtoService
+    IPackageDtoService packageDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminRemovePackageSlotCommand, AdminRemovePackageSlotResult>
 {
     /// <inheritdoc />
