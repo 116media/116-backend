@@ -568,10 +568,10 @@ public class LyricsEntityTests
         Guid orderItemId = Guid.NewGuid();
 
         // Act
-        lyrics.Recategorize(categoryId: newCategoryId);
-        lyrics.Retitle(songTitle: "Updated Song Title", artistName: "Updated Artist");
+        lyrics.ReviseCategory(categoryId: newCategoryId);
+        lyrics.ReviseTitle(songTitle: "Updated Song Title", artistName: "Updated Artist");
         lyrics.ReviseText(lyricsText: "Updated lyrics text", language: "en");
-        lyrics.Relink(videoId: newVideoId);
+        lyrics.ReviseVideoLink(videoId: newVideoId);
         lyrics.AssignCommission(customerId: customerId, orderItemId: orderItemId);
 
         // Assert
@@ -593,10 +593,10 @@ public class LyricsEntityTests
         LyricsEntity lyrics = CreateFreeLyrics();
 
         // Act & Assert
-        lyrics.Recategorize(categoryId: lyrics.CategoryId).Should().BeFalse();
-        lyrics.Retitle(songTitle: lyrics.SongTitle, artistName: lyrics.ArtistName).Should().BeFalse();
+        lyrics.ReviseCategory(categoryId: lyrics.CategoryId).Should().BeFalse();
+        lyrics.ReviseTitle(songTitle: lyrics.SongTitle, artistName: lyrics.ArtistName).Should().BeFalse();
         lyrics.ReviseText(lyricsText: lyrics.LyricsText, language: lyrics.Language).Should().BeFalse();
-        lyrics.Relink(videoId: lyrics.VideoId).Should().BeFalse();
+        lyrics.ReviseVideoLink(videoId: lyrics.VideoId).Should().BeFalse();
         lyrics.AssignCommission(customerId: lyrics.CustomerId, orderItemId: lyrics.OrderItemId).Should().BeFalse();
     }
 
@@ -610,7 +610,7 @@ public class LyricsEntityTests
         LyricsEntity lyrics = CreateFreeLyrics();
 
         // Act
-        Action act = () => lyrics.Retitle(songTitle: invalidSongTitle!, artistName: "New Artist");
+        Action act = () => lyrics.ReviseTitle(songTitle: invalidSongTitle!, artistName: "New Artist");
 
         // Assert
         act.Should().Throw<ContentRuleException>().Which.Code.Should().Be(ContentRuleCodes.SongTitleRequired);
@@ -626,7 +626,7 @@ public class LyricsEntityTests
         LyricsEntity lyrics = CreateFreeLyrics();
 
         // Act
-        Action act = () => lyrics.Retitle(songTitle: "New Song", artistName: invalidArtistName!);
+        Action act = () => lyrics.ReviseTitle(songTitle: "New Song", artistName: invalidArtistName!);
 
         // Assert
         act.Should().Throw<ContentRuleException>().Which.Code.Should().Be(ContentRuleCodes.LyricsArtistNameRequired);
