@@ -13,13 +13,13 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.SetExclusiveC
 /// </summary>
 /// <param name="setExclusiveService">Service loading and gating the category.</param>
 /// <param name="categoryRepository">Repository resolving the current holder and reloading the result.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="categoryDtoService">Service assembling the category DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminSetExclusiveCategoryHandler(
     IAdminSetExclusiveCategoryService setExclusiveService,
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryDtoService categoryDtoService
+    ICategoryDtoService categoryDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminSetExclusiveCategoryCommand, AdminSetExclusiveCategoryResult>
 {
     /// <inheritdoc />
