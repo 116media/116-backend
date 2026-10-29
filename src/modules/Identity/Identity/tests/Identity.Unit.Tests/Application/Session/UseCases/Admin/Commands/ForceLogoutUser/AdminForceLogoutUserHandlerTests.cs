@@ -26,8 +26,8 @@ public class AdminForceLogoutUserHandlerTests
         _unitOfWorkMock = MockIdentityUnitOfWork.Create();
         _handler = new AdminForceLogoutUserHandler(
             _sessionRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            MockAuthRepository.Create().Object
+            MockAuthRepository.Create().Object,
+            _unitOfWorkMock.Object
         );
     }
 
