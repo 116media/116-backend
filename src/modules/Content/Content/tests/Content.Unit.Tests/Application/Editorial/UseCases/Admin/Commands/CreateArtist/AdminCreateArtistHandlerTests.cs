@@ -37,7 +37,11 @@ public class AdminCreateArtistHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         Mock<IFileStorageService> fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminCreateArtistHandler(
-            new AdminCreateArtistService(_artistRepositoryMock.Object, TimeProvider.System),
+            new AdminCreateArtistService(
+                _artistRepositoryMock.Object,
+                TimeProvider.System,
+                MockContentSlugRepository.Create().Object
+            ),
             _unitOfWorkMock.Object,
             new ArtistDtoService(fileStorageMock.Object)
         );
