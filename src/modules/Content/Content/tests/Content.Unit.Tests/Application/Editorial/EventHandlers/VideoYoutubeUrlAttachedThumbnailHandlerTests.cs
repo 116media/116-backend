@@ -50,9 +50,9 @@ public class VideoYoutubeUrlAttachedThumbnailHandlerTests
 
         _handler = new VideoYoutubeUrlAttachedThumbnailHandler(
             _videoRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             _fileStorageMock.Object,
             _youtubeThumbnailMock.Object,
+            _unitOfWorkMock.Object,
             NullLogger<VideoYoutubeUrlAttachedThumbnailHandler>.Instance
         );
     }
