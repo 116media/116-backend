@@ -23,6 +23,17 @@ public class LyricsErrors(LyricsErrorMessage i18n)
     }
 
     /// <summary>
+    /// Thrown when the record existed under this slug and has since been withdrawn, so the
+    /// response is 410 rather than a redirect into a 404.
+    /// </summary>
+    /// <param name="id">The identifier the retired slug resolved to.</param>
+    /// <returns>The gone exception, for the caller to throw.</returns>
+    public static GoneException Gone(Guid id)
+    {
+        return new GoneException("Lyrics", id);
+    }
+
+    /// <summary>
     /// Throws when a lyrics page with the given slug already exists.
     /// </summary>
     public ConflictException SlugAlreadyExists(string slug)
