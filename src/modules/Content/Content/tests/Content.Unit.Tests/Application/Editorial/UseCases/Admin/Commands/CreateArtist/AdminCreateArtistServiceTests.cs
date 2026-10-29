@@ -23,8 +23,8 @@ public class AdminCreateArtistServiceTests
     {
         _service = new AdminCreateArtistService(
             _artistRepositoryMock.Object,
-            TimeProvider.System,
-            MockContentSlugRepository.Create().Object
+            MockContentSlugRepository.Create().Object,
+            TimeProvider.System
         );
     }
 
