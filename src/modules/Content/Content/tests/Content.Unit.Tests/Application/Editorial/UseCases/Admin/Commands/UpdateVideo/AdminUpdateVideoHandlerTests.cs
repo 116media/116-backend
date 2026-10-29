@@ -44,7 +44,11 @@ public class AdminUpdateVideoHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUpdateVideoHandler(
-            new AdminUpdateVideoService(_categoryRepositoryMock.Object, _videoRepositoryMock.Object),
+            new AdminUpdateVideoService(
+                _categoryRepositoryMock.Object,
+                _videoRepositoryMock.Object,
+                MockContentSlugRepository.Create().Object
+            ),
             _videoRepositoryMock.Object,
             _unitOfWorkMock.Object,
             new VideoDtoService(
@@ -90,7 +94,8 @@ public class AdminUpdateVideoHandlerTests : BaseContentHandlerTest
         // Assert
         video.CategoryId.Should().Be(command.CategoryId);
         video.Title.Should().Be(command.Title);
-        video.Slug.Value.Should().Be(slugBeforeUpdate);
+        // the slug follows the new title, and the old one stays resolvable through slug history
+        video.Slug.Value.Should().NotBe(slugBeforeUpdate);
         video.Description.Should().Be(command.Description);
         video.CustomerId.Should().BeNull();
         video.OrderItemId.Should().BeNull();
@@ -99,7 +104,7 @@ public class AdminUpdateVideoHandlerTests : BaseContentHandlerTest
         video.MetaDescription.Should().BeNull();
         result.Video.Id.Should().Be(video.Id);
         result.Video.Title.Should().Be(command.Title);
-        result.Video.Slug.Should().Be(slugBeforeUpdate);
+        result.Video.Slug.Should().Be(video.Slug.Value);
         _unitOfWorkMock.VerifyCommitCalled();
     }
 
