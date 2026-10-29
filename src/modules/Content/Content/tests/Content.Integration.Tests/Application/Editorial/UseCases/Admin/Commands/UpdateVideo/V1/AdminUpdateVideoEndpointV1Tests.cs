@@ -94,7 +94,8 @@ public class AdminUpdateVideoEndpointV1Tests(PostgresFixture db) : BaseApiTest(d
         AdminUpdateVideoResponse body = await response.ReadAsAsync<AdminUpdateVideoResponse>();
         body.Video.Id.Should().Be(video.Id);
         body.Video.Title.Should().Be(request.Title);
-        body.Video.Slug.Should().Be(video.Slug.Value);
+        // the slug now follows the title; the old one keeps resolving through slug history
+        body.Video.Slug.Should().NotBe(video.Slug.Value);
         body.Video.SocialBoost.Should().BeTrue();
 
         await using ContentDbContext verifyContext = CreateDbContext<ContentDbContext>();
