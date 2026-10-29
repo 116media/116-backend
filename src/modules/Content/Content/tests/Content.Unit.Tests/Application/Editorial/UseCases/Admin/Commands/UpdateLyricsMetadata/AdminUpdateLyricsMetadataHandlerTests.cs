@@ -39,8 +39,8 @@ public class AdminUpdateLyricsMetadataHandlerTests : BaseContentHandlerTest
         Mock<IFileStorageService> fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUpdateLyricsMetadataHandler(
             _lyricsRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateLyricsDtoService(fileStorageMock.Object, userLookupMock.Object)
+            CreateLyricsDtoService(fileStorageMock.Object, userLookupMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
