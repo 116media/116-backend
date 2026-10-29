@@ -16,7 +16,7 @@ public sealed partial class LyricsEntity
     /// <param name="songTitle">The song title.</param>
     /// <param name="artistName">The performing artist name.</param>
     /// <returns><c>true</c> if any value changed; otherwise <c>false</c>.</returns>
-    public bool Retitle(string songTitle, string artistName)
+    public bool ReviseTitle(string songTitle, string artistName)
     {
         if (string.IsNullOrWhiteSpace(value: songTitle))
         {
@@ -68,7 +68,7 @@ public sealed partial class LyricsEntity
     /// </summary>
     /// <param name="categoryId">The category this lyrics page belongs to.</param>
     /// <returns><c>true</c> if the category changed; otherwise <c>false</c>.</returns>
-    public bool Recategorize(Guid categoryId)
+    public bool ReviseCategory(Guid categoryId)
     {
         if (CategoryId == categoryId)
         {
@@ -86,7 +86,7 @@ public sealed partial class LyricsEntity
     /// </summary>
     /// <param name="videoId">Optional linked video UUID.</param>
     /// <returns><c>true</c> if the link changed; otherwise <c>false</c>.</returns>
-    public bool Relink(Guid? videoId)
+    public bool ReviseVideoLink(Guid? videoId)
     {
         if (VideoId == videoId)
         {
@@ -245,7 +245,7 @@ public sealed partial class LyricsEntity
     /// </summary>
     /// <param name="slug">The slug to serve the lyrics under from now on.</param>
     /// <returns><c>true</c> if the slug changed; otherwise <c>false</c>.</returns>
-    public bool Reslug(string slug)
+    public bool ReviseSlug(string slug)
     {
         if (Slug.Value == slug)
         {
