@@ -38,8 +38,8 @@ public class AdminEditOrderHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _handler = new AdminEditOrderHandler(
             new AdminEditOrderService(_orderRepositoryMock.Object, _customerRepositoryMock.Object),
-            _unitOfWorkMock.Object,
-            CreateOrderDtoService()
+            CreateOrderDtoService(),
+            _unitOfWorkMock.Object
         );
     }
 
