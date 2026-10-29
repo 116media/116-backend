@@ -837,8 +837,8 @@ public class VideoEntityTests
         Guid orderItemId = Guid.NewGuid();
 
         // Act
-        video.Recategorize(categoryId: newCategoryId);
-        video.Retitle(title: "Updated Title");
+        video.ReviseCategory(categoryId: newCategoryId);
+        video.ReviseTitle(title: "Updated Title");
         video.ReviseDescription(description: "Updated description");
         video.AssignCommission(customerId: customerId, orderItemId: orderItemId, socialBoost: true);
         video.ReviseSeo(metaTitle: "Updated Meta", metaDescription: "Updated description");
@@ -869,8 +869,8 @@ public class VideoEntityTests
         );
 
         // Act & Assert
-        video.Recategorize(categoryId: CategoryId).Should().BeFalse();
-        video.Retitle(title: video.Title).Should().BeFalse();
+        video.ReviseCategory(categoryId: CategoryId).Should().BeFalse();
+        video.ReviseTitle(title: video.Title).Should().BeFalse();
         video.ReviseDescription(description: Description).Should().BeFalse();
         video.AssignCommission(customerId: null, orderItemId: null, socialBoost: false).Should().BeFalse();
         video.ReviseSeo(metaTitle: null, metaDescription: null).Should().BeFalse();
