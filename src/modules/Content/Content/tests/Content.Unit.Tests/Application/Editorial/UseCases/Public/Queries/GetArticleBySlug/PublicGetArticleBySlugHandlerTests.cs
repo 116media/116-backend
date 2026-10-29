@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetArticleBySlug;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.TestData;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Mocks.Repositories;
@@ -23,6 +24,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetArticleBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IArticleRepository> _articleRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<IArticleInteractionRepository> _articleInteractionRepositoryMock;
     private readonly Mock<IFileStorageService> _fileStorageMock;
     private readonly PublicGetArticleBySlugHandler _handler;
@@ -39,7 +41,8 @@ public class PublicGetArticleBySlugHandlerTests : BaseContentHandlerTest
         _handler = new PublicGetArticleBySlugHandler(
             _articleRepositoryMock.Object,
             _articleInteractionRepositoryMock.Object,
-            CreateArticleDtoService(_fileStorageMock.Object)
+            CreateArticleDtoService(_fileStorageMock.Object),
+            _contentSlugRepositoryMock.Object
         );
     }
 
@@ -149,5 +152,77 @@ public class PublicGetArticleBySlugHandlerTests : BaseContentHandlerTest
         // Assert
         result.Article.IsLiked.Should().BeTrue();
         result.Article.IsBookmarked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasRetired_ShouldResolveItThroughSlugHistory()
+    {
+        // Arrange — the URL a reader shared before the article was renamed
+        ArticleEntity article = ArticleFactory.CreatePublished(CategoryId);
+        const string retiredSlug = "the-old-slug";
+        var query = new PublicGetArticleBySlugQuery(Slug: retiredSlug);
+
+        _articleRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _articleRepositoryMock.SetupGetByIdAsync(article.Id, article);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Article, retiredSlug, article.Id);
+
+        // Act
+        PublicGetArticleBySlugResult result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert — the caller gets the article back carrying its current slug, which is what the
+        // public route compares against to decide whether to redirect
+        result.Article.Slug.Should().Be(article.Slug.Value);
+    }
+
+    [Fact]
+    public async Task Handle_WhenArticleIsArchived_ShouldThrowGoneException()
+    {
+        // Arrange
+        ArticleEntity article = ArticleFactory.CreateArchived(CategoryId);
+        string slug = article.Slug;
+        var query = new PublicGetArticleBySlugQuery(Slug: slug);
+
+        _articleRepositoryMock.SetupGetBySlug(slug, article);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert — withdrawn content answers 410 so crawlers drop it rather than keep retrying
+        await act.Should().ThrowAsync<GoneException>();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheArticleIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-article";
+        var query = new PublicGetArticleBySlugQuery(Slug: retiredSlug);
+
+        _articleRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _articleRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Article, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert — history outlives the row, so a deleted article is told apart from a typo
+        await act.Should().ThrowAsync<GoneException>();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasNeverUsed_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        const string unknownSlug = "never-existed";
+        var query = new PublicGetArticleBySlugQuery(Slug: unknownSlug);
+
+        _articleRepositoryMock.SetupGetBySlug(unknownSlug, null);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 }
