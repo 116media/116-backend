@@ -12,13 +12,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateVideo
 /// </summary>
 /// <param name="createVideoService">Service resolving and staging the video.</param>
 /// <param name="videoRepository">Repository reloading the committed video.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="videoDtoService">Service assembling the video detail.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateVideoHandler(
     IAdminCreateVideoService createVideoService,
     IVideoRepository videoRepository,
-    IContentUnitOfWork unitOfWork,
-    IVideoDtoService videoDtoService
+    IVideoDtoService videoDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateVideoCommand, AdminCreateVideoResult>
 {
     /// <inheritdoc />
