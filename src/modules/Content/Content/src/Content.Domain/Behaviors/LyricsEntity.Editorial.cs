@@ -238,4 +238,22 @@ public sealed partial class LyricsEntity
 
         return true;
     }
+
+    /// <summary>
+    /// Moves the lyrics to a new public URL. The caller records the old slug in history first,
+    /// so links already shared keep resolving.
+    /// </summary>
+    /// <param name="slug">The slug to serve the lyrics under from now on.</param>
+    /// <returns><c>true</c> if the slug changed; otherwise <c>false</c>.</returns>
+    public bool Reslug(string slug)
+    {
+        if (Slug.Value == slug)
+        {
+            return false;
+        }
+
+        Slug = slug;
+
+        return true;
+    }
 }
