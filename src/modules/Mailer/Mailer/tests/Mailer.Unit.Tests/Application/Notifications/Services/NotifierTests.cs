@@ -45,8 +45,8 @@ public class NotifierTests
         var notificationService = new NotificationService(
             _renderer.Object,
             _repository.Object,
-            _unitOfWork.Object,
-            _userLookup.Object
+            _userLookup.Object,
+            _unitOfWork.Object
         );
 
         await notificationService.NotifyAsync(
@@ -88,8 +88,8 @@ public class NotifierTests
         var notificationService = new NotificationService(
             _renderer.Object,
             _repository.Object,
-            _unitOfWork.Object,
-            _userLookup.Object
+            _userLookup.Object,
+            _unitOfWork.Object
         );
 
         await notificationService.NotifyAsync(
@@ -119,8 +119,8 @@ public class NotifierTests
         var notificationService = new NotificationService(
             _renderer.Object,
             _repository.Object,
-            _unitOfWork.Object,
-            _userLookup.Object
+            _userLookup.Object,
+            _unitOfWork.Object
         );
 
         Func<Task> act = () =>
