@@ -24,8 +24,8 @@ public class AdminUpdateVideoService(
         VideoEntity video = await videoRepository.GetByIdOrThrowAsync(id: id, cancellationToken: cancellationToken);
         await categoryRepository.GetByIdOrThrowAsync(id: command.CategoryId, cancellationToken: cancellationToken);
 
-        video.Recategorize(categoryId: command.CategoryId);
-        video.Retitle(title: command.Title);
+        video.ReviseCategory(categoryId: command.CategoryId);
+        video.ReviseTitle(title: command.Title);
 
         await ApplyRenamedSlugAsync(video: video, title: command.Title, cancellationToken: cancellationToken);
         video.ReviseDescription(description: command.Description);
@@ -65,7 +65,7 @@ public class AdminUpdateVideoService(
             cancellationToken: cancellationToken
         );
 
-        video.Reslug(slug: slug);
+        video.ReviseSlug(slug: slug);
 
         await contentSlugRepository.RecordAsync(
             contentType: EnumCoreContentType.Video,
