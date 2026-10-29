@@ -52,7 +52,8 @@ public class AdminUpdateLyricsHandlerTests : BaseContentHandlerTest
             new AdminUpdateLyricsService(
                 _categoryRepositoryMock.Object,
                 _lyricsRepositoryMock.Object,
-                _videoRepositoryMock.Object
+                _videoRepositoryMock.Object,
+                MockContentSlugRepository.Create().Object
             ),
             _lyricsRepositoryMock.Object,
             _unitOfWorkMock.Object,
@@ -101,7 +102,8 @@ public class AdminUpdateLyricsHandlerTests : BaseContentHandlerTest
         lyrics.CategoryId.Should().Be(category.Id);
         lyrics.SongTitle.Should().Be(TestConstants.Lyrics.ValidSongTitle);
         lyrics.ArtistName.Should().Be(TestConstants.Lyrics.ValidArtistName);
-        lyrics.Slug.Value.Should().Be(slugBeforeUpdate);
+        // the slug follows the new title, and the old one stays resolvable through slug history
+        lyrics.Slug.Value.Should().NotBe(slugBeforeUpdate);
         lyrics.LyricsText.Should().Be(TestConstants.Lyrics.ValidLyricsText);
         lyrics.Language.Should().Be(TestConstants.Lyrics.ValidLanguage);
         lyrics.VideoId.Should().BeNull();
