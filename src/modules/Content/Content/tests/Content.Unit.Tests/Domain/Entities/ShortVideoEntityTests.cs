@@ -254,7 +254,7 @@ public class ShortVideoEntityTests
         ShortVideoEntity shortVideo = CreateStandalone();
 
         // Act
-        shortVideo.Update("New Title", null);
+        shortVideo.Retitle("New Title", null);
 
         // Assert
         shortVideo.Title.Should().Be("New Title");
@@ -271,7 +271,7 @@ public class ShortVideoEntityTests
         Guid parentVideoId = Guid.NewGuid();
 
         // Act
-        shortVideo.Update("Updated", parentVideoId);
+        shortVideo.Retitle("Updated", parentVideoId);
 
         // Assert
         shortVideo.VideoId.Should().Be(parentVideoId);
@@ -292,7 +292,7 @@ public class ShortVideoEntityTests
         );
 
         // Act
-        shortVideo.Update("Standalone Now", null);
+        shortVideo.Retitle("Standalone Now", null);
 
         // Assert
         shortVideo.VideoId.Should().BeNull();
@@ -309,7 +309,7 @@ public class ShortVideoEntityTests
         ShortVideoEntity shortVideo = CreateStandalone();
 
         // Act
-        Action act = () => shortVideo.Update(invalidTitle!, null);
+        Action act = () => shortVideo.Retitle(invalidTitle!, null);
 
         // Assert
         act.Should().Throw<ContentRuleException>().Which.Code.Should().Be(ContentRuleCodes.ShortVideoTitleRequired);
