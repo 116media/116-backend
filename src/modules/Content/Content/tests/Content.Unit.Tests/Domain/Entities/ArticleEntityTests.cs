@@ -819,8 +819,8 @@ public class ArticleEntityTests
         Guid orderItemId = Guid.NewGuid();
 
         // Act
-        article.Recategorize(categoryId: newCategoryId);
-        article.Retitle(title: "Updated Title");
+        article.ReviseCategory(categoryId: newCategoryId);
+        article.ReviseTitle(title: "Updated Title");
         article.ReviseBody(headline: "Updated headline for the article", body: "<p>Updated body</p>");
         article.AssignCommission(customerId: customerId, orderItemId: orderItemId, socialBoost: true);
         article.ReviseSeo(metaTitle: "Updated Meta", metaDescription: "Updated description");
@@ -853,8 +853,8 @@ public class ArticleEntityTests
         article.ReviseBody(headline: "A headline", body: "<p>Body</p>");
 
         // Act & Assert
-        article.Recategorize(categoryId: CategoryId).Should().BeFalse();
-        article.Retitle(title: article.Title).Should().BeFalse();
+        article.ReviseCategory(categoryId: CategoryId).Should().BeFalse();
+        article.ReviseTitle(title: article.Title).Should().BeFalse();
         article.ReviseBody(headline: "A headline", body: "<p>Body</p>").Should().BeFalse();
         article.AssignCommission(customerId: null, orderItemId: null, socialBoost: false).Should().BeFalse();
         article.ReviseSeo(metaTitle: null, metaDescription: null).Should().BeFalse();
