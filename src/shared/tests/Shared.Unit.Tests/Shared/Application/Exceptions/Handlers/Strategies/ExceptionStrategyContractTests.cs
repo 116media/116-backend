@@ -39,7 +39,7 @@ public class ExceptionStrategyContractTests
     /// deliberately when a strategy is added; the failure is the notification that the new strategy
     /// needs a contract entry.
     /// </summary>
-    private const int ExpectedStrategyCount = 26;
+    private const int ExpectedStrategyCount = 27;
 
     /// <summary>
     /// The production assemblies scanned for strategy implementations, each anchored on a type rather
@@ -111,6 +111,13 @@ public class ExceptionStrategyContractTests
             () => new BadGatewayException("Upstream service unavailable"),
             StatusCodes.Status502BadGateway,
             nameof(BadGatewayException),
+            CarriesTraceExtensions: true
+        ),
+        [typeof(GoneExceptionHandler)] = new StrategyContract(
+            typeof(GoneException),
+            () => new GoneException("Article", Guid.NewGuid()),
+            StatusCodes.Status410Gone,
+            nameof(GoneException),
             CarriesTraceExtensions: true
         ),
         [typeof(BadRequestExceptionHandler)] = new StrategyContract(
@@ -328,7 +335,7 @@ public class ExceptionStrategyContractTests
             .Should()
             .HaveCount(
                 ExpectedStrategyCount,
-                "the Shared assembly declares 15 strategies and the Identity module adds 10"
+                "the Shared assembly declares 16 strategies and the Identity module adds 10"
             );
     }
 
