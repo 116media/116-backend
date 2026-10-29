@@ -41,8 +41,8 @@ public class AdminApproveLyricsSubmissionHandlerTests
             new AdminApproveLyricsSubmissionService(
                 _submissionRepositoryMock.Object,
                 _categoryRepositoryMock.Object,
-                _i18n,
-                MockContentSlugRepository.Create().Object
+                MockContentSlugRepository.Create().Object,
+                _i18n
             ),
             _lyricsRepositoryMock.Object,
             _unitOfWorkMock.Object
