@@ -4,6 +4,7 @@ using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Persistence;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateShortVideo;
 
@@ -16,7 +17,8 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateShort
 public class AdminCreateShortVideoHandler(
     IShortVideoRepository shortVideoRepository,
     IContentUnitOfWork unitOfWork,
-    IShortVideoDtoService shortVideoDtoService
+    IShortVideoDtoService shortVideoDtoService,
+    IContentSlugRepository contentSlugRepository
 ) : ICommandHandler<AdminCreateShortVideoCommand, AdminCreateShortVideoResult>
 {
     /// <inheritdoc />
@@ -27,8 +29,12 @@ public class AdminCreateShortVideoHandler(
     {
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.Title,
-            isTakenAsync: async (candidate, ct) =>
-                await shortVideoRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Short,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             unique: true,
             cancellationToken: cancellationToken
         );
@@ -49,6 +55,13 @@ public class AdminCreateShortVideoHandler(
             );
 
         await shortVideoRepository.AddAsync(shortVideo: shortVideo, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Short,
+            contentId: shortVideo.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
         await unitOfWork.CommitAsync(cancellationToken: cancellationToken);
 
         ShortVideoEntity created = await shortVideoRepository.GetByIdOrThrowAsync(
