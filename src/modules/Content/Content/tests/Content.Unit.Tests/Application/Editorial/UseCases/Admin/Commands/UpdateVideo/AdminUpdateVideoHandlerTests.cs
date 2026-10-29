@@ -50,13 +50,13 @@ public class AdminUpdateVideoHandlerTests : BaseContentHandlerTest
                 MockContentSlugRepository.Create().Object
             ),
             _videoRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new VideoDtoService(
                 Mapper,
                 _fileStorageMock.Object,
                 _videoRepositoryMock.Object,
                 CreateContentLookupService()
-            )
+            ),
+            _unitOfWorkMock.Object
         );
     }
 
