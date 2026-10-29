@@ -26,12 +26,12 @@ public class AdminUpdateLyricsService(
         LyricsEntity lyrics = await lyricsRepository.GetByIdOrThrowAsync(id: id, cancellationToken: cancellationToken);
         await categoryRepository.GetByIdOrThrowAsync(id: command.CategoryId, cancellationToken: cancellationToken);
 
-        lyrics.Recategorize(categoryId: command.CategoryId);
-        lyrics.Retitle(songTitle: command.SongTitle, artistName: command.ArtistName);
+        lyrics.ReviseCategory(categoryId: command.CategoryId);
+        lyrics.ReviseTitle(songTitle: command.SongTitle, artistName: command.ArtistName);
 
         await ApplyRenamedSlugAsync(lyrics: lyrics, title: command.SongTitle, cancellationToken: cancellationToken);
         lyrics.ReviseText(lyricsText: command.LyricsText, language: command.Language);
-        lyrics.Relink(videoId: command.VideoId);
+        lyrics.ReviseVideoLink(videoId: command.VideoId);
         lyrics.AssignCommission(customerId: command.CustomerId, orderItemId: command.OrderItemId);
 
         if (command.VideoId is { } videoId)
@@ -68,7 +68,7 @@ public class AdminUpdateLyricsService(
             cancellationToken: cancellationToken
         );
 
-        lyrics.Reslug(slug: slug);
+        lyrics.ReviseSlug(slug: slug);
 
         await contentSlugRepository.RecordAsync(
             contentType: EnumCoreContentType.Lyrics,
