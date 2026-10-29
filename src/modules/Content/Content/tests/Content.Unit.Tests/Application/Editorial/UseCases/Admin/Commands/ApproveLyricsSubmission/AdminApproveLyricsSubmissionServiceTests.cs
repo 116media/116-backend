@@ -28,9 +28,9 @@ public class AdminApproveLyricsSubmissionServiceTests
     {
         _service = new AdminApproveLyricsSubmissionService(
             _submissionRepositoryMock.Object,
-            _lyricsRepositoryMock.Object,
             _categoryRepositoryMock.Object,
-            TestErrorsFactory.CreateContentI18n()
+            TestErrorsFactory.CreateContentI18n(),
+            MockContentSlugRepository.Create().Object
         );
     }
 
