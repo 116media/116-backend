@@ -22,7 +22,11 @@ public class AdminUpdateArticleServiceTests
 
     public AdminUpdateArticleServiceTests()
     {
-        _service = new AdminUpdateArticleService(_categoryRepositoryMock.Object, _articleRepositoryMock.Object);
+        _service = new AdminUpdateArticleService(
+            _categoryRepositoryMock.Object,
+            _articleRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
+        );
     }
 
     private static AdminUpdateArticleCommand Command(ArticleEntity article, string slug)
@@ -57,6 +61,6 @@ public class AdminUpdateArticleServiceTests
         // Assert
         result.Should().BeSameAs(article);
         article.Title.Should().Be("New title");
-        article.Slug.Value.Should().Be("old-slug");
+        article.Slug.Value.Should().StartWith("new-title");
     }
 }
