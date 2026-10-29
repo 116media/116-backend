@@ -2,6 +2,7 @@ using _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArticle.C
 using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArticle;
 
@@ -10,8 +11,11 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtic
 /// </summary>
 /// <param name="categoryRepository">Repository validating the category.</param>
 /// <param name="articleRepository">Repository checking the slug and staging the article.</param>
-public class AdminCreateArticleService(ICategoryRepository categoryRepository, IArticleRepository articleRepository)
-    : IAdminCreateArticleService
+public class AdminCreateArticleService(
+    ICategoryRepository categoryRepository,
+    IArticleRepository articleRepository,
+    IContentSlugRepository contentSlugRepository
+) : IAdminCreateArticleService
 {
     /// <inheritdoc />
     public async Task<ArticleEntity> CreateAsync(AdminCreateArticleCommand command, CancellationToken cancellationToken)
@@ -20,8 +24,12 @@ public class AdminCreateArticleService(ICategoryRepository categoryRepository, I
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.Title,
-            isTakenAsync: async (candidate, ct) =>
-                await articleRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Article,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             unique: true,
             cancellationToken: cancellationToken
         );
@@ -45,6 +53,13 @@ public class AdminCreateArticleService(ICategoryRepository categoryRepository, I
             );
 
         await articleRepository.AddAsync(article: article, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Article,
+            contentId: article.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
 
         return article;
     }
