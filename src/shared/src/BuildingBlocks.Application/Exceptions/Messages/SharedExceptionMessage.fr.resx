@@ -16,7 +16,7 @@
     <value>Limite de requêtes dépassée. Veuillez réessayer dans {0} secondes.</value>
   </data>
   <data name="EntityGone" xml:space="preserve">
-    <value>Ce contenu ({0}) n'est plus disponible.</value>
+    <value>Impossible d'afficher {0} : ce contenu n'est plus disponible.</value>
   </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>Impossible de trouver {0}.</value>
