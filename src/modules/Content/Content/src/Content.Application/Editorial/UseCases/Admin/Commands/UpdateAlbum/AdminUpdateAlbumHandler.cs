@@ -12,12 +12,12 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateAlbum
 /// Handles the <see cref="AdminUpdateAlbumCommand" /> to update an album's editable fields.
 /// </summary>
 /// <param name="albumRepository">Repository for album data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="albumDtoService">Builds album projections with their covers resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateAlbumHandler(
     IAlbumRepository albumRepository,
-    IContentUnitOfWork unitOfWork,
-    IAlbumDtoService albumDtoService
+    IAlbumDtoService albumDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateAlbumCommand, AdminUpdateAlbumResult>
 {
     /// <inheritdoc />
