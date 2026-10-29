@@ -38,7 +38,8 @@ public class AdminUpdateShortVideoHandlerTests : BaseContentHandlerTest
         _handler = new AdminUpdateShortVideoHandler(
             _shortVideoRepositoryMock.Object,
             _unitOfWorkMock.Object,
-            CreateShortVideoDtoService(_fileStorageMock.Object)
+            CreateShortVideoDtoService(_fileStorageMock.Object),
+            MockContentSlugRepository.Create().Object
         );
     }
 
