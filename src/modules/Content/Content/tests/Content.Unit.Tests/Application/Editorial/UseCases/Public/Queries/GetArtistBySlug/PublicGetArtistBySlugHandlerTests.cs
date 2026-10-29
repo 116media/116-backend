@@ -22,6 +22,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetArtistBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IArtistRepository> _artistRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<ILyricsRepository> _lyricsRepositoryMock;
     private readonly Mock<IVideoRepository> _videoRepositoryMock;
     private readonly PublicGetArtistBySlugHandler _handler;
@@ -47,7 +48,8 @@ public class PublicGetArtistBySlugHandlerTests : BaseContentHandlerTest
                     _videoRepositoryMock.Object,
                     CreateContentLookupService()
                 )
-            )
+            ),
+            _contentSlugRepositoryMock.Object
         );
     }
 
