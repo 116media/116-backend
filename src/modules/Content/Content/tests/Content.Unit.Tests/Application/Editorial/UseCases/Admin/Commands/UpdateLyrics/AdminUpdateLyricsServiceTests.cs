@@ -26,7 +26,8 @@ public class AdminUpdateLyricsServiceTests
         _service = new AdminUpdateLyricsService(
             _categoryRepositoryMock.Object,
             _lyricsRepositoryMock.Object,
-            _videoRepositoryMock.Object
+            _videoRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
         );
     }
 
@@ -61,7 +62,7 @@ public class AdminUpdateLyricsServiceTests
         // Assert
         result.Should().BeSameAs(lyrics);
         lyrics.SongTitle.Should().Be("New title");
-        lyrics.Slug.Value.Should().Be("old-slug");
+        lyrics.Slug.Value.Should().StartWith("new-title");
     }
 
     [Fact]
