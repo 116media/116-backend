@@ -48,7 +48,11 @@ public class AdminUpdateArticleHandlerTests : BaseContentHandlerTest
         FileReferenceDto coverFile = FileReferenceDtoFactory.CreateImage();
         _fileStorageMock.SetupResolve(coverFile);
         _handler = new AdminUpdateArticleHandler(
-            new AdminUpdateArticleService(_categoryRepositoryMock.Object, _articleRepositoryMock.Object),
+            new AdminUpdateArticleService(
+                _categoryRepositoryMock.Object,
+                _articleRepositoryMock.Object,
+                MockContentSlugRepository.Create().Object
+            ),
             _articleRepositoryMock.Object,
             _unitOfWorkMock.Object,
             CreateArticleDtoService(_fileStorageMock.Object)
@@ -92,7 +96,8 @@ public class AdminUpdateArticleHandlerTests : BaseContentHandlerTest
         // Assert
         article.CategoryId.Should().Be(command.CategoryId);
         article.Title.Should().Be(command.Title);
-        article.Slug.Value.Should().Be(slugBeforeUpdate);
+        // the slug follows the new title, and the old one stays resolvable through slug history
+        article.Slug.Value.Should().NotBe(slugBeforeUpdate);
         article.Headline.Should().Be(command.Headline);
         article.Body.Should().Be(command.Body);
         article.CustomerId.Should().BeNull();
@@ -102,7 +107,7 @@ public class AdminUpdateArticleHandlerTests : BaseContentHandlerTest
         article.MetaDescription.Should().BeNull();
         result.Article.Id.Should().Be(article.Id);
         result.Article.Title.Should().Be(command.Title);
-        result.Article.Slug.Should().Be(slugBeforeUpdate);
+        result.Article.Slug.Should().Be(article.Slug.Value);
         article.DomainEvents.OfType<ArticleBodyImagesOrphanedEvent>().Should().BeEmpty();
         _unitOfWorkMock.VerifyCommitCalled();
     }
