@@ -28,8 +28,8 @@ public class PublicSubmitLyricsServiceTests
             _artistRepositoryMock.Object,
             _categoryRepositoryMock.Object,
             _lyricsRepositoryMock.Object,
-            TestErrorsFactory.CreateContentI18n(),
-            MockContentSlugRepository.Create().Object
+            MockContentSlugRepository.Create().Object,
+            TestErrorsFactory.CreateContentI18n()
         );
     }
 
