@@ -1,4 +1,5 @@
 using _116.BuildingBlocks.Application.CQRS;
+using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.Services;
 using _116.Content.Application.Shared.DTOs;
 using _116.Content.Application.Shared.Errors;
@@ -15,10 +16,12 @@ namespace _116.Content.Application.Editorial.UseCases.Public.Queries.GetVideoByS
 /// <param name="videoRepository">Repository for video data access operations.</param>
 /// <param name="artistRepository">Repository used to resolve the linked artist's slug.</param>
 /// <param name="videoDtoService">Builds video projections with their thumbnails resolved.</param>
+/// <param name="contentSlugRepository">Repository resolving slugs the record no longer uses.</param>
 public class PublicGetVideoBySlugHandler(
     IVideoRepository videoRepository,
     IArtistRepository artistRepository,
-    IVideoDtoService videoDtoService
+    IVideoDtoService videoDtoService,
+    IContentSlugRepository contentSlugRepository
 ) : IQueryHandler<PublicGetVideoBySlugQuery, PublicGetVideoBySlugResult>
 {
     /// <inheritdoc />
@@ -32,7 +35,19 @@ public class PublicGetVideoBySlugHandler(
             cancellationToken: cancellationToken
         );
 
-        if (video is null || video.Status != EnumContentStatus.Published)
+        video ??= await ResolveRetiredSlugAsync(slug: query.Slug, cancellationToken: cancellationToken);
+
+        if (video is null)
+        {
+            throw VideoErrors.NotFound(Guid.Empty);
+        }
+
+        if (video.Status == EnumContentStatus.Archived)
+        {
+            throw VideoErrors.Gone(video.Id);
+        }
+
+        if (video.Status != EnumContentStatus.Published)
         {
             throw VideoErrors.NotFound(Guid.Empty);
         }
@@ -65,5 +80,31 @@ public class PublicGetVideoBySlugHandler(
             ct: cancellationToken
         );
         return new PublicGetVideoBySlugResult(Video: dto, ArtistSlug: artistSlug);
+    }
+
+    /// <summary>
+    /// Looks a slug the live table no longer carries up in the slug history, so a URL shared
+    /// before a rename still reaches its record. Only runs on the path that would 404 anyway.
+    /// </summary>
+    /// <param name="slug">The slug from the incoming URL.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
+    /// <returns>The record the retired slug belongs to, or null when the slug was never used.</returns>
+    /// <exception cref="GoneException">Thrown when the slug is known but its record is deleted.</exception>
+    private async Task<VideoEntity?> ResolveRetiredSlugAsync(string slug, CancellationToken cancellationToken)
+    {
+        Guid? contentId = await contentSlugRepository.ResolveAsync(
+            contentType: EnumCoreContentType.Video,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
+
+        if (contentId is not { } id)
+        {
+            return null;
+        }
+
+        VideoEntity? record = await videoRepository.GetByIdAsync(id: id, cancellationToken: cancellationToken);
+
+        return record ?? throw VideoErrors.Gone(id);
     }
 }
