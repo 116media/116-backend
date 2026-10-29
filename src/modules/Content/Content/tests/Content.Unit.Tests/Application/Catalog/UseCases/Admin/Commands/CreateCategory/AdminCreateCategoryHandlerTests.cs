@@ -46,8 +46,8 @@ public class AdminCreateCategoryHandlerTests : BaseContentHandlerTest
                 TestErrorsFactory.CreateContentI18n()
             ),
             _categoryRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateCategoryDtoService(_fileStorageMock.Object)
+            CreateCategoryDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 
