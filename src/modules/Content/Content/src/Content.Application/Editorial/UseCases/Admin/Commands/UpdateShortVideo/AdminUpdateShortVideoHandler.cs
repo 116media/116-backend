@@ -12,14 +12,14 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateShort
 /// Handles the <see cref="AdminUpdateShortVideoCommand" /> to retitle or relink a short.
 /// </summary>
 /// <param name="shortVideoRepository">Repository loading and reloading the short.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="shortVideoDtoService">Service assembling the short DTO.</param>
 /// <param name="contentSlugRepository">Repository recording the slug the short moves to.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateShortVideoHandler(
     IShortVideoRepository shortVideoRepository,
-    IContentUnitOfWork unitOfWork,
     IShortVideoDtoService shortVideoDtoService,
-    IContentSlugRepository contentSlugRepository
+    IContentSlugRepository contentSlugRepository,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateShortVideoCommand, AdminUpdateShortVideoResult>
 {
     /// <inheritdoc />
@@ -34,7 +34,7 @@ public class AdminUpdateShortVideoHandler(
             cancellationToken: cancellationToken
         );
 
-        shortVideo.Retitle(title: command.Title, videoId: command.VideoId);
+        shortVideo.ReviseTitle(title: command.Title, videoId: command.VideoId);
 
         await ApplyRenamedSlugAsync(shortVideo: shortVideo, cancellationToken: cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken: cancellationToken);
@@ -72,7 +72,7 @@ public class AdminUpdateShortVideoHandler(
             cancellationToken: cancellationToken
         );
 
-        shortVideo.Reslug(slug: slug);
+        shortVideo.ReviseSlug(slug: slug);
 
         await contentSlugRepository.RecordAsync(
             contentType: EnumCoreContentType.Short,
