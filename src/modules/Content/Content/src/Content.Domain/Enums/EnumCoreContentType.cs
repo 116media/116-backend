@@ -33,4 +33,10 @@ public enum EnumCoreContentType
     /// SEO-optimised song lyrics pages, standalone or linked to a video, artist, or album.
     /// </summary>
     Lyrics,
+
+    /// <summary>
+    /// Artist profiles. Not a seeded structural type like the others: it names the
+    /// <c>/artists/{slug}</c> URL namespace so profiles share the slug history table.
+    /// </summary>
+    Artist,
 }
