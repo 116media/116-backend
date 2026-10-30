@@ -17,23 +17,28 @@ public class ContentSlugRepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task RecordAsync_ShouldPersistTheSlugAsCurrent()
     {
+        // Arrange
         (IContentSlugRepository repo, ContentDbContext context) = CreateScopedRepository<
             IContentSlugRepository,
             ContentDbContext
         >();
         var contentId = Guid.NewGuid();
 
+        // Act
         await repo.RecordAsync(EnumCoreContentType.Article, contentId, "first-slug");
         await context.SaveChangesAsync();
 
+        // Act
         Guid? resolved = await repo.ResolveAsync(EnumCoreContentType.Article, "first-slug");
 
+        // Assert
         resolved.Should().Be(contentId);
     }
 
     [Fact]
     public async Task RecordAsync_WhenTheSlugChanges_ShouldKeepTheOldOneResolving()
     {
+        // Arrange
         (IContentSlugRepository repo, ContentDbContext context) = CreateScopedRepository<
             IContentSlugRepository,
             ContentDbContext
@@ -43,10 +48,11 @@ public class ContentSlugRepositoryTests : BaseRepositoryTest
         await repo.RecordAsync(EnumCoreContentType.Article, contentId, "old-slug");
         await context.SaveChangesAsync();
 
+        // Act
         await repo.RecordAsync(EnumCoreContentType.Article, contentId, "new-slug");
         await context.SaveChangesAsync();
 
-        // the retired slug still points at the article, which is what keeps a shared link alive
+        // Assert — the retired slug still points at the article, which keeps a shared link alive
         (await repo.ResolveAsync(EnumCoreContentType.Article, "old-slug"))
             .Should()
             .Be(contentId);
@@ -57,17 +63,19 @@ public class ContentSlugRepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task IsTakenAsync_ShouldCountRetiredSlugs()
     {
+        // Arrange
         (IContentSlugRepository repo, ContentDbContext context) = CreateScopedRepository<
             IContentSlugRepository,
             ContentDbContext
         >();
         var contentId = Guid.NewGuid();
 
+        // Act
         await repo.RecordAsync(EnumCoreContentType.Article, contentId, "taken-then-retired");
         await repo.RecordAsync(EnumCoreContentType.Article, contentId, "the-current-one");
         await context.SaveChangesAsync();
 
-        // a new article must not be able to claim a retired slug and hijack its traffic
+        // Assert — a new article must not claim a retired slug and hijack its traffic
         (await repo.IsTakenAsync(EnumCoreContentType.Article, "taken-then-retired"))
             .Should()
             .BeTrue();
@@ -76,14 +84,19 @@ public class ContentSlugRepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task IsTakenAsync_ShouldScopeTheClaimToItsOwnNamespace()
     {
+        // Arrange
         (IContentSlugRepository repo, ContentDbContext context) = CreateScopedRepository<
             IContentSlugRepository,
             ContentDbContext
         >();
 
+        // Act
         await repo.RecordAsync(EnumCoreContentType.Article, Guid.NewGuid(), "shared-name");
         await context.SaveChangesAsync();
 
-        (await repo.IsTakenAsync(EnumCoreContentType.Video, "shared-name")).Should().BeFalse();
+        // Assert
+        (await repo.IsTakenAsync(EnumCoreContentType.Video, "shared-name"))
+            .Should()
+            .BeFalse();
     }
 }
