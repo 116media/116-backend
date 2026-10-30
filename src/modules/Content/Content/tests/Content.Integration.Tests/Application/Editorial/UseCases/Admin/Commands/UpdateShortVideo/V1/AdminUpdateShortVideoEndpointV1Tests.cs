@@ -126,4 +126,31 @@ public class AdminUpdateShortVideoEndpointV1Tests(PostgresFixture db) : BaseApiT
             Localized<ShortVideoErrorMessage>(m => m.TitleTooLong(ContentConstants.MaxShortVideoTitleLength))
         );
     }
+
+    [Fact]
+    public async Task UpdateShortVideo_WhenTheTitleBaseIsUnchanged_KeepsTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        ShortVideoEntity shortVideo = await SeedAsync<ContentDbContext, ShortVideoEntity>(ctx =>
+        {
+            ShortVideoEntity entity = ShortVideoFactory.CreateWithSlug("updated-title");
+            ctx.ShortVideos.Add(entity);
+            return entity;
+        });
+
+        Client.AuthenticateAsSuperAdmin();
+
+        // Act
+        var response = await Client.PutAsJsonAsync(
+            $"{ApiRoutes.Admin.Shorts}/{shortVideo.Id}",
+            BuildRequest("Updated Title")
+        );
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await using ContentDbContext ctx = CreateDbContext<ContentDbContext>();
+        ShortVideoEntity? persisted = await ctx.ShortVideos.FindAsync(shortVideo.Id);
+        persisted!.Slug.Value.Should().Be("updated-title");
+    }
 }
