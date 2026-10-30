@@ -187,6 +187,8 @@ jobs:
                     "${args[@]}" \
                     --output crap/crap-report.json || true
 
+                  bash scripts/crap-mark-unmatched.sh crap/crap-report.json coverage || true
+
             # Analyse never fails, so the report always uploads. This is the step that blocks.
             # Same rule as scripts/ai-precheck.sh: debt that predates the branch is reported,
             # only a breach in a file this pull request touches stops it.
@@ -216,10 +218,15 @@ jobs:
                       path = method.get("filePath") or ""
                       return "/tests/" not in path and not any(p in path for p in GENERATED)
 
+                  # crap-mark-unmatched.sh flags methods whose coverage the tool could
+                  # not attribute. They read 0% and so score as complexity squared.
+                  def is_scorable(method):
+                      return is_production(method) and method.get("coverageMatched", True)
+
                   crappy = [
                       method
                       for method in report.get("methods", [])
-                      if method.get("isCrappy") and is_production(method)
+                      if method.get("isCrappy") and is_scorable(method)
                   ]
                   in_diff = [
                       method
