@@ -260,4 +260,36 @@ public class AdminUpdateArticleEndpointV1Tests(PostgresFixture db) : BaseApiTest
         persisted!.Title.Should().Be(article.Title);
         persisted.Status.Should().Be(EnumContentStatus.Published);
     }
+
+    [Fact]
+    public async Task UpdateArticle_WhenTheTitleBaseIsUnchanged_KeepsTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        ArticleEntity article = await SeedAsync<ContentDbContext, ArticleEntity>(ctx =>
+        {
+            ContentTypeEntity contentType = ContentTypeFactory.Create();
+            CategoryEntity category = CategoryFactory.Create(contentType.Id);
+            ArticleEntity a = ArticleFactory.CreateWithSlug(category.Id, "updated-article-title");
+            ctx.ContentTypes.Add(contentType);
+            ctx.Categories.Add(category);
+            ctx.Articles.Add(a);
+            return a;
+        });
+
+        Client.AuthenticateAsSuperAdmin();
+        AdminUpdateArticleRequest request = new AdminUpdateArticleRequestBuilder()
+            .WithCategoryId(article.CategoryId)
+            .WithTitle("Updated Article Title")
+            .WithBody("<p>Updated article body content.</p>")
+            .Build();
+
+        // Act
+        var response = await Client.PutAsJsonAsync($"{ApiRoutes.Admin.Articles}/{article.Id}", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var body = await response.ReadAsAsync<AdminUpdateArticleResponse>();
+        body.Article.Slug.Should().Be("updated-article-title");
+    }
 }
