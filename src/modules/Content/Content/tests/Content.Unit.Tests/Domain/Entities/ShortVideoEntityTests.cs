@@ -361,4 +361,33 @@ public class ShortVideoEntityTests
     }
 
     #endregion
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var shortVideo = CreateStandalone();
+
+        // Act
+        bool changed = shortVideo.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        shortVideo.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var shortVideo = CreateStandalone();
+        string current = shortVideo.Slug.Value;
+
+        // Act
+        bool changed = shortVideo.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        shortVideo.Slug.Value.Should().Be(current);
+    }
 }
