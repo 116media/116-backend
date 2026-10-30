@@ -1260,4 +1260,47 @@ public class VideoEntityTests
             .Which.Should()
             .Be(new VideoDeletedEvent(video.Id, thumbnailFileId));
     }
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var video = VideoEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Video.ValidTitle,
+            "a-slug",
+            AuthorId,
+            Description
+        );
+
+        // Act
+        bool changed = video.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        video.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var video = VideoEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Video.ValidTitle,
+            "a-slug",
+            AuthorId,
+            Description
+        );
+        string current = video.Slug.Value;
+
+        // Act
+        bool changed = video.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        video.Slug.Value.Should().Be(current);
+    }
 }
