@@ -62,4 +62,20 @@ public class AdminUpdateVideoServiceTests
         video.Title.Should().Be("New title");
         video.Slug.Value.Should().StartWith("new-title");
     }
+
+    [Fact]
+    public async Task UpdateAsync_WhenTheTitleBaseIsUnchanged_ShouldKeepTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        CategoryEntity category = CategoryFactory.Create(Guid.NewGuid());
+        VideoEntity video = VideoFactory.CreateWithSlug(category.Id, "new-title");
+        _videoRepositoryMock.SetupGetByIdOrThrow(video);
+        _categoryRepositoryMock.SetupGetByIdOrThrow(category);
+
+        // Act
+        await _service.UpdateAsync(Command(video, "new-slug"), CancellationToken.None);
+
+        // Assert
+        video.Slug.Value.Should().Be("new-title");
+    }
 }
