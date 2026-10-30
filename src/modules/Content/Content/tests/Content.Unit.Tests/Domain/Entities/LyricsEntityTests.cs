@@ -1119,4 +1119,53 @@ public class LyricsEntityTests
             AuthorId
         );
     }
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var lyrics = LyricsEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            null,
+            TestConstants.Lyrics.ValidSongTitle,
+            TestConstants.Lyrics.ValidArtistName,
+            TestConstants.Lyrics.ValidLyricsText,
+            TestConstants.Lyrics.ValidLanguage,
+            "a-slug",
+            AuthorId
+        );
+
+        // Act
+        bool changed = lyrics.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        lyrics.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var lyrics = LyricsEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            null,
+            TestConstants.Lyrics.ValidSongTitle,
+            TestConstants.Lyrics.ValidArtistName,
+            TestConstants.Lyrics.ValidLyricsText,
+            TestConstants.Lyrics.ValidLanguage,
+            "a-slug",
+            AuthorId
+        );
+        string current = lyrics.Slug.Value;
+
+        // Act
+        bool changed = lyrics.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        lyrics.Slug.Value.Should().Be(current);
+    }
 }
