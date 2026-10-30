@@ -8,6 +8,7 @@ using _116.Content.TestData.Builders.Requests;
 using _116.Content.TestData.Factories;
 using _116.Mailer.Domain.Entities;
 using _116.Mailer.Infrastructure.Persistence;
+using _116.Mailer.TestData.Factories;
 
 namespace _116.Content.Integration.Tests.Application.Interactions.UseCases.Public.Commands.AddCommentReply.V1;
 
@@ -143,6 +144,75 @@ public class PublicAddCommentReplyEndpointV1Tests(PostgresFixture db) : BaseApiT
             ctx.ArticleComments.Add(parent);
             return (article, parent);
         });
+    }
+
+    [Fact]
+    public async Task AddReply_WhenTheAuthorHasUnsubscribed_SuppressesTheEmailButKeepsTheInAppRow()
+    {
+        (ArticleEntity article, ArticleCommentEntity parent) = await SeedArticleWithCommentByAsync(TestUser.AdminId);
+
+        await SeedAsync<MailerDbContext, NewsletterSubscriberEntity>(ctx =>
+        {
+            NewsletterSubscriberEntity subscriber = NewsletterSubscriberFactory.CreateUnsubscribed(TestUser.AdminEmail);
+            ctx.NewsletterSubscribers.Add(subscriber);
+            return subscriber;
+        });
+
+        Client.AuthenticateAsVisitor();
+
+        var response = await Client.PostAsJsonAsync(
+            Routes.Public.Articles.CommentReplies(article.Id, parent.Id),
+            new PublicAddCommentReplyRequestBuilder().WithBody("a valid reply body").Build()
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        await using MailerDbContext mailerContext = CreateDbContext<MailerDbContext>();
+
+        // A reply notice is courtesy mail, so an opt-out stops it at the dispatcher.
+        (
+            await mailerContext.OutboxEmails.CountAsync(o =>
+                o.RecipientAddress == TestUser.AdminEmail && o.Template == "CommentReply"
+            )
+        )
+            .Should()
+            .Be(0);
+
+        // The opt-out covers email only; the in-app feed still gets the row.
+        (await mailerContext.Notifications.CountAsync(n => n.UserId == TestUser.AdminId))
+            .Should()
+            .BeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task AddReply_WhenTheAuthorIsStillSubscribed_SendsTheEmail()
+    {
+        (ArticleEntity article, ArticleCommentEntity parent) = await SeedArticleWithCommentByAsync(TestUser.AdminId);
+
+        await SeedAsync<MailerDbContext, NewsletterSubscriberEntity>(ctx =>
+        {
+            NewsletterSubscriberEntity subscriber = NewsletterSubscriberFactory.CreateConfirmed(TestUser.AdminEmail);
+            ctx.NewsletterSubscribers.Add(subscriber);
+            return subscriber;
+        });
+
+        Client.AuthenticateAsVisitor();
+
+        var response = await Client.PostAsJsonAsync(
+            Routes.Public.Articles.CommentReplies(article.Id, parent.Id),
+            new PublicAddCommentReplyRequestBuilder().WithBody("a valid reply body").Build()
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        await using MailerDbContext mailerContext = CreateDbContext<MailerDbContext>();
+        (
+            await mailerContext.OutboxEmails.CountAsync(o =>
+                o.RecipientAddress == TestUser.AdminEmail && o.Template == "CommentReply"
+            )
+        )
+            .Should()
+            .Be(1);
     }
 
     [Fact]
