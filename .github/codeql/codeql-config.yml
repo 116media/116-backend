@@ -5,14 +5,27 @@ name: 116 backend
 # modifiers and redundant upcasts, which is noise rather than risk: 415 of the first 501
 # alerts came from test code. Security analysis of production code is the point here, so
 # the test projects are out of scope.
+# paths-ignore cannot reach generated code. Source generator output is never written to
+# disk (EmitCompilerGeneratedFiles is off), so the obj/ paths CodeQL reports for it are
+# synthetic and no path pattern matches them. The entries below still scope what little
+# they can; the query filter underneath is what actually silences the generated noise.
 paths-ignore:
     - '**/tests/**'
     - '**/*.Tests/**'
     - '**/*.TestData/**'
     - tests/**
     - '**/Migrations/**'
-    # Emitted by the [GeneratedRegex] source generator.
     - '**/*.g.cs'
-    # Source generator output lands under obj/, which is build artefact, not source.
     - '**/obj/**'
     - '**/bin/**'
+
+# SonarQube Cloud owns maintainability on this repository and decorates the pull request
+# with it, so running it here duplicates that and reports on code nobody can edit: every
+# maintainability alert ever raised came from test code or from the [GeneratedRegex]
+# output. Security, correctness and reliability queries all still run, which is where
+# CodeQL earns its place: cs/loss-of-precision caught a real overflow in the popular
+# videos ranking, and it is tagged correctness, not maintainability.
+query-filters:
+    - exclude:
+          tags contain:
+              - maintainability
