@@ -447,4 +447,42 @@ public class PublicGetLyricsBySlugHandlerTests : BaseContentHandlerTest
         result.Lyrics.LikeCount.Should().Be(1);
         result.Lyrics.ShareCount.Should().Be(3);
     }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasRetired_ShouldResolveItThroughSlugHistory()
+    {
+        // Arrange
+        LyricsEntity lyrics = LyricsFactory.CreatePublished(CategoryId);
+        const string retiredSlug = "the-old-slug";
+        var query = new PublicGetLyricsBySlugQuery(Slug: retiredSlug);
+
+        _lyricsRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _lyricsRepositoryMock.SetupGetByIdAsync(lyrics.Id, lyrics);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Lyrics, retiredSlug, lyrics.Id);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheRecordIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-record";
+        var query = new PublicGetLyricsBySlugQuery(Slug: retiredSlug);
+
+        _lyricsRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _lyricsRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Lyrics, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
+    }
 }
