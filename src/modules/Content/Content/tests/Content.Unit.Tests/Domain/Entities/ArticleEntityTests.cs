@@ -1115,4 +1115,45 @@ public class ArticleEntityTests
         deletedEvent.CoverFileId.Should().Be(coverFileId);
         deletedEvent.BodyImageStorageKeys.Should().Equal("articles/body-1", "articles/body-2");
     }
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var article = ArticleEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Article.ValidTitle,
+            "a-slug",
+            AuthorId
+        );
+
+        // Act
+        bool changed = article.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        article.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var article = ArticleEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Article.ValidTitle,
+            "a-slug",
+            AuthorId
+        );
+        string current = article.Slug.Value;
+
+        // Act
+        bool changed = article.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        article.Slug.Value.Should().Be(current);
+    }
 }
