@@ -1,6 +1,7 @@
 using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Exceptions.Messages;
 using _116.BuildingBlocks.Presentation.Exceptions.Handlers.Contracts;
+using _116.Content.Application.Interactions.Constants;
 using _116.Identity.Application.Shared.Errors.Messages;
 using Microsoft.AspNetCore.Mvc;
 
@@ -156,6 +157,35 @@ public class ExceptionHandlerTests(PostgresFixture db) : BaseApiTest(db)
         Client.AuthenticateAsVisitor();
 
         var response = await Client.GetAsync(ApiRoutes.Admin.Roles);
+
+        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+    }
+
+    [Fact]
+    public async Task FormatExceptionHandler_ShouldReturn400_WhenAMutatingRouteIdIsNotAGuid()
+    {
+        Client.AuthenticateAsVisitor();
+
+        var response = await Client.PostAsync(
+            $"{ApiRoutes.Public.Articles}/not-a-guid/{InteractionsRouteConstants.Likes}",
+            content: null
+        );
+
+        await response.ShouldBeProblem<InvalidFormatException>(
+            HttpStatusCode.BadRequest,
+            Localized<SharedExceptionMessage>(m => m.InvalidIdentifier())
+        );
+    }
+
+    [Fact]
+    public async Task FormatExceptionHandler_ShouldReturnProblemJson_WhenARouteIdIsNotAGuid()
+    {
+        Client.AuthenticateAsVisitor();
+
+        var response = await Client.PostAsync(
+            $"{ApiRoutes.Public.Articles}/not-a-guid/{InteractionsRouteConstants.Likes}",
+            content: null
+        );
 
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
     }
