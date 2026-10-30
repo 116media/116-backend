@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetPublicShortBySlug;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.TestData;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Mocks.Repositories;
@@ -140,5 +141,43 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
             x => x.HasBookmarkedAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasRetired_ShouldResolveItThroughSlugHistory()
+    {
+        // Arrange
+        ShortVideoEntity shortVideo = ShortVideoFactory.Create();
+        const string retiredSlug = "the-old-slug";
+        var query = new PublicGetPublicShortBySlugQuery(Slug: retiredSlug);
+
+        _shortVideoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _shortVideoRepositoryMock.SetupGetByIdAsync(shortVideo.Id, shortVideo);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Short, retiredSlug, shortVideo.Id);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheRecordIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-record";
+        var query = new PublicGetPublicShortBySlugQuery(Slug: retiredSlug);
+
+        _shortVideoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _shortVideoRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Short, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
     }
 }
