@@ -11,13 +11,6 @@ namespace _116.BuildingBlocks.Application.Exceptions;
 public class GoneException : Exception
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="GoneException" /> class with a custom message.
-    /// </summary>
-    /// <param name="message">The error message describing what was withdrawn.</param>
-    public GoneException(string message)
-        : base(message) { }
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="GoneException" /> class for an entity.
     /// </summary>
     /// <param name="entityName">The entity's technical name (e.g. "Article").</param>
