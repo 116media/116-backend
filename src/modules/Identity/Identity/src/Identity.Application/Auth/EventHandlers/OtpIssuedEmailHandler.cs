@@ -32,7 +32,7 @@ public class OtpIssuedEmailHandler(
 
         if (template is null)
         {
-            logger.LogDebug("OTP delivery skipped: purpose {Purpose} has no email template.", domainEvent.Purpose);
+            logger.LogDebug("OTP delivery skipped for user {UserId}: no email template.", domainEvent.UserId);
             return;
         }
 
