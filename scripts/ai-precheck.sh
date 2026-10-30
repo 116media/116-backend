@@ -176,6 +176,8 @@ else
     dotnet tool run dotnet-crap -- analyze "$SOLUTION" \
         "${COV_ARGS[@]}" --output "$CURRENT" > /dev/null 2>&1
 
+    bash "$(dirname "${BASH_SOURCE[0]}")/crap-mark-unmatched.sh" "$CURRENT" coverage > /dev/null 2>&1
+
     if [ "$WANT_BASELINE" = true ]; then
         cp "$CURRENT" "$BASELINE"
         echo "${GREEN}  baseline written to ${BASELINE}${NC}"
@@ -209,19 +211,22 @@ def is_production(method):
 
 production = [method for method in report.get("methods", []) if is_production(method)]
 
-unmatched = [method for method in production if (method.get("coverage") or 0) == 0]
+# Methods whose coverage the tool could not attribute read 0% and so score as
+# complexity squared. crap-mark-unmatched.sh flags them; scoring them invents breaches.
+unmatched = [m for m in production if not m.get("coverageMatched", True)]
+scorable = [m for m in production if m.get("coverageMatched", True)]
 if unmatched:
-    print(f"  {YELLOW}UNMATCHED_METHODS{NC} {len(unmatched)} production method(s) read as 0% "
-          f"coverage; some are generics the matcher misses")
+    print(f"  {YELLOW}UNMATCHED_METHODS{NC} {len(unmatched)} method(s) skipped: their lines "
+          f"are covered but the matcher could not attribute it")
 
-crappy = [method for method in production if method.get("isCrappy")]
+crappy = [method for method in scorable if method.get("isCrappy")]
 in_diff = [
     method
     for method in crappy
     if any((method.get("filePath") or "").endswith(path) for path in touched)
 ]
 
-print(f"  {len(production)} production methods, "
+print(f"  {len(scorable)} production methods, "
       f"{len(crappy)} over threshold {report.get('threshold')} solution-wide, "
       f"{len(in_diff)} in this change")
 
