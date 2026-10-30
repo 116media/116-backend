@@ -1,4 +1,5 @@
 using _116.Content.Application.Shared.Repositories;
+using _116.Content.Domain.Entities;
 using _116.Content.Domain.Enums;
 using _116.Content.Infrastructure.Persistence;
 
@@ -98,5 +99,28 @@ public class ContentSlugRepositoryTests : BaseRepositoryTest
         (await repo.IsTakenAsync(EnumCoreContentType.Video, "shared-name"))
             .Should()
             .BeFalse();
+    }
+
+    [Fact]
+    public async Task RecordAsync_WithTheSlugItAlreadyHas_ShouldNotWriteAnotherRow()
+    {
+        // Arrange
+        (IContentSlugRepository repo, ContentDbContext context) = CreateScopedRepository<
+            IContentSlugRepository,
+            ContentDbContext
+        >();
+        var contentId = Guid.NewGuid();
+
+        await repo.RecordAsync(EnumCoreContentType.Article, contentId, "a-steady-slug");
+        await context.SaveChangesAsync();
+
+        // Act
+        await repo.RecordAsync(EnumCoreContentType.Article, contentId, "a-steady-slug");
+        await context.SaveChangesAsync();
+
+        // Assert
+        ContentSlugEntity? current = await repo.GetCurrentAsync(EnumCoreContentType.Article, contentId);
+        current!.Slug.Value.Should().Be("a-steady-slug");
+        context.ContentSlugs.Count(row => row.ContentId == contentId).Should().Be(1);
     }
 }
