@@ -77,7 +77,7 @@ public class PopularVideosQueryBuilder : IPopularVideosQueryBuilder
             // The cast is load-bearing: without it EF has to translate mixed decimal and int
             // arithmetic in ORDER BY, which Npgsql rejects at runtime.
             .OrderByDescending(v =>
-                (ratingWeight * ((double)v.RatingAverage * v.RatingCount)) + (shareWeight * v.ShareCount)
+                (ratingWeight * ((double)v.RatingAverage * v.RatingCount)) + ((double)shareWeight * v.ShareCount)
             )
             .ThenByDescending(v => v.PublishedAt);
 
