@@ -187,6 +187,64 @@ jobs:
                     "${args[@]}" \
                     --output crap/crap-report.json || true
 
+            # Analyse never fails, so the report always uploads. This is the step that blocks.
+            # Same rule as scripts/ai-precheck.sh: debt that predates the branch is reported,
+            # only a breach in a file this pull request touches stops it.
+            - name: Gate on CRAP
+              run: |
+                  python3 - <<'PY'
+                  import json, pathlib
+
+                  report_path = pathlib.Path("crap/crap-report.json")
+                  if not report_path.exists():
+                      print("no CRAP report, nothing to gate on")
+                      raise SystemExit(0)
+
+                  report = json.loads(report_path.read_text())
+                  touched = [
+                      line.strip()
+                      for line in pathlib.Path("crap/changed-src.txt").read_text().splitlines()
+                      if line.strip()
+                  ]
+
+                  # Same filter as scripts/ai-precheck.sh. Test code is covered by
+                  # nothing, so CRAP collapses to complexity squared there and every
+                  # builder reads as a breach; generated migrations carry no rows at all.
+                  GENERATED = ("/Migrations/", ".g.cs", ".Designer.cs")
+
+                  def is_production(method):
+                      path = method.get("filePath") or ""
+                      return "/tests/" not in path and not any(p in path for p in GENERATED)
+
+                  crappy = [
+                      method
+                      for method in report.get("methods", [])
+                      if method.get("isCrappy") and is_production(method)
+                  ]
+                  in_diff = [
+                      method
+                      for method in crappy
+                      if any((method.get("filePath") or "").endswith(path) for path in touched)
+                  ]
+
+                  print(
+                      f"{len(crappy)} method(s) over threshold {report.get('threshold')} "
+                      f"solution-wide, {len(in_diff)} in this change"
+                  )
+
+                  if not in_diff:
+                      raise SystemExit(0)
+
+                  print("::error::CRAP threshold breached by this change")
+                  for method in sorted(in_diff, key=lambda m: -m.get("crap", 0)):
+                      print(
+                          f"  CRAP {method.get('crap'):>6.1f}  cx={method.get('complexity')}  "
+                          f"cov={method.get('coverage', 0) * 100:.0f}%  {method.get('methodName')}"
+                      )
+                      print(f"    {method.get('filePath')}:{method.get('lineNumber')}")
+                  raise SystemExit(1)
+                  PY
+
             - name: Upload the CRAP report
               uses: actions/upload-artifact@v4
               if: always()
