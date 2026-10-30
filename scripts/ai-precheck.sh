@@ -189,24 +189,33 @@ RED, YELLOW, NC = "\033[0;31m", "\033[1;33m", "\033[0m"
 report = json.loads(pathlib.Path(sys.argv[1]).read_text())
 touched = {line.strip() for line in os.environ["CHANGED_FILES"].splitlines() if line.strip()}
 
-for warning in report.get("warnings", []):
-    message = (warning.get("message") or "").split(":")[0]
-    print(f"  {YELLOW}{warning.get('code')}{NC} {message[:90]}")
+# Two kinds of method score 0% for reasons that are not a coverage gap. Generated
+# migrations carry no coverage rows at all. Test code is never covered by anything,
+# so CRAP collapses to complexity squared there and every builder reads as a breach:
+# that is what used to bury the real offenders. Both are filtered everywhere below.
+GENERATED = ("/Migrations/", ".g.cs", ".Designer.cs")
 
-stats = report.get("stats", {})
-crappy = [
-    method
-    for method in report.get("methods", [])
-    if method.get("isCrappy")
-    and not any(part in (method.get("filePath") or "") for part in ("/tests/", "/Migrations/"))
-]
+
+def is_production(method):
+    path = method.get("filePath") or ""
+    return "/tests/" not in path and not any(part in path for part in GENERATED)
+
+
+production = [method for method in report.get("methods", []) if is_production(method)]
+
+unmatched = [method for method in production if (method.get("coverage") or 0) == 0]
+if unmatched:
+    print(f"  {YELLOW}UNMATCHED_METHODS{NC} {len(unmatched)} production method(s) read as 0% "
+          f"coverage; some are generics the matcher misses")
+
+crappy = [method for method in production if method.get("isCrappy")]
 in_diff = [
     method
     for method in crappy
     if any((method.get("filePath") or "").endswith(path) for path in touched)
 ]
 
-print(f"  {stats.get('methodCount', 0)} methods, "
+print(f"  {len(production)} production methods, "
       f"{len(crappy)} over threshold {report.get('threshold')} solution-wide, "
       f"{len(in_diff)} in this change")
 
@@ -241,6 +250,114 @@ print(f"  vs baseline: crap load {direction} {load:+.1f}, "
       f"{summary.get('newCrappy', 0)} newly crappy, "
       f"{summary.get('fixedCrappy', 0)} fixed")
 PY
+    fi
+fi
+
+# ------------------------------------------------------- coverage of new lines
+# CRAP only fires on complexity. A simple method with no test at all scores well under
+# the threshold, which is how untested code kept passing this gate. This checks the one
+# thing that matters for a change: every production line it adds is executed by a test.
+echo "▸ new-line coverage"
+if [ "$FILE_COUNT" -eq 0 ]; then
+    echo "  no C# files changed"
+elif [ ${#COV_ARGS[@]} -eq 0 ]; then
+    echo "${YELLOW}  no local coverage — skipped${NC}"
+else
+    if ! DIFF_BASE="$DIFF_BASE" MODE="$MODE" python3 - <<'PY'
+import glob
+import os
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+
+RED, GREEN, YELLOW, NC = "\033[0;31m", "\033[0;32m", "\033[1;33m", "\033[0m"
+GENERATED = ("/Migrations/", ".g.cs", ".Designer.cs")
+
+
+def coverage_lines():
+    """Per file, the lines the instrumentation knows about and the subset any suite ran."""
+    instrumented, covered = defaultdict(set), defaultdict(set)
+    for report in glob.glob("coverage/*/**/coverage.cobertura.xml", recursive=True):
+        root = ET.parse(report).getroot()
+        base = ([source.text for source in root.iter("source")] or [""])[0].rstrip("/")
+        for klass in root.iter("class"):
+            path = os.path.relpath(f"{base}/{klass.get('filename', '')}", os.getcwd())
+            for line in klass.iter("line"):
+                number = int(line.get("number"))
+                instrumented[path].add(number)
+                if int(line.get("hits", 0)) > 0:
+                    covered[path].add(number)
+    return instrumented, covered
+
+
+def added_lines():
+    """Line numbers this change adds, keyed by repo-relative path."""
+    if os.environ["MODE"] == "all":
+        return {}
+    base = ["--staged"] if os.environ["DIFF_BASE"] == "staged" else ["HEAD"]
+    diff = subprocess.run(["git", "diff", "-U0", *base, "--", "*.cs"],
+                          capture_output=True, text=True).stdout
+    added, path, number = defaultdict(set), None, 0
+    for line in diff.split("\n"):
+        if line.startswith("+++ b/"):
+            path = line[6:]
+        elif line.startswith("@@"):
+            number = int(line.split("+")[1].split(",")[0].split(" ")[0])
+        elif line.startswith("+") and path:
+            added[path].add(number)
+            number += 1
+        elif not line.startswith("-") and path:
+            number += 1
+    return added
+
+
+added = added_lines()
+if not added:
+    print("  nothing to check")
+    sys.exit(0)
+
+instrumented, covered = coverage_lines()
+reports = glob.glob("coverage/*/**/coverage.cobertura.xml", recursive=True)
+newest_report = max((os.path.getmtime(r) for r in reports), default=0)
+gaps, stale = [], []
+for path, lines in sorted(added.items()):
+    if not path.startswith("src/") or "/tests/" in path or any(p in path for p in GENERATED):
+        continue
+    # A source edited after the last coverage run cannot be judged: its new lines are
+    # absent from the report whether they are tested or not.
+    if os.path.getmtime(path) > newest_report:
+        stale.append(path)
+        continue
+    known = instrumented.get(path, set())
+    if not known:
+        continue
+    missing = sorted(n for n in lines if n in known and n not in covered.get(path, set()))
+    if missing:
+        gaps.append((path, missing))
+
+if stale:
+    print(f"{RED}  coverage predates this change in:{NC}")
+    for path in stale:
+        print(f"    {path}")
+    print("    run scripts/run-tests-with-coverage.sh all, then this again")
+    sys.exit(1)
+
+if not gaps:
+    print(f"  {GREEN}every production line this change adds is covered{NC}")
+    sys.exit(0)
+
+print(f"{RED}  lines added by this change that no test executes:{NC}")
+for path, missing in gaps:
+    shown = ", ".join(str(n) for n in missing[:8])
+    more = f" (+{len(missing) - 8} more)" if len(missing) > 8 else ""
+    print(f"    {path}:{shown}{more}")
+print("    add a test, or mark the line [ExcludeFromCodeCoverage] with a reason")
+sys.exit(1)
+PY
+    then
+        FAILED=1
     fi
 fi
 
