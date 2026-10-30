@@ -485,4 +485,21 @@ public class PublicGetLyricsBySlugHandlerTests : BaseContentHandlerTest
         // Assert
         await act.Should().ThrowAsync<GoneException>();
     }
+
+    [Fact]
+    public async Task Handle_WhenTheRecordIsArchived_ShouldThrowGoneException()
+    {
+        // Arrange
+        LyricsEntity lyrics = LyricsFactory.CreateArchived(CategoryId);
+        string slug = lyrics.Slug;
+        var query = new PublicGetLyricsBySlugQuery(Slug: slug);
+
+        _lyricsRepositoryMock.SetupGetBySlug(slug, lyrics);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
+    }
 }
