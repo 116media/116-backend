@@ -124,8 +124,14 @@ coverage_is_stale() {
     [ -z "$newest_cov" ]
 }
 
+# Only production sources can move a CRAP score, because the report filters test code and
+# generated migrations out before scoring. Editing a test must not force a coverage re-run.
 newest_source() {
-    find src -name '*.cs' -not -path '*/obj/*' -not -path '*/bin/*' -print0 2>/dev/null \
+    find src -name '*.cs' \
+        -not -path '*/obj/*' -not -path '*/bin/*' \
+        -not -path '*/tests/*' -not -path '*/Migrations/*' \
+        -not -name '*.g.cs' -not -name '*.Designer.cs' \
+        -print0 2>/dev/null \
         | xargs -0 ls -t 2>/dev/null | head -1
 }
 
