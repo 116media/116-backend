@@ -1,5 +1,11 @@
 # Verdict
 
+> **Read `22` first.** This document answers "should the 116 backend be
+> rewritten in Spring", and the answer is no. The real question turned out to
+> be different: **Warrior Fanbase**, a new product, built fresh. For that the
+> answer is yes, and `22` explains why. Everything below still stands for 116
+> itself, and the rest of the docs are the Spring reference both share.
+
 ## The honest answer
 
 A rewrite buys you **ecosystem**, not **quality**. Your architecture is
