@@ -194,4 +194,21 @@ public class PublicGetVideoBySlugHandlerTests : BaseContentHandlerTest
         // Assert
         await act.Should().ThrowAsync<GoneException>();
     }
+
+    [Fact]
+    public async Task Handle_WhenTheRecordIsArchived_ShouldThrowGoneException()
+    {
+        // Arrange
+        VideoEntity video = VideoFactory.CreateArchived(CategoryId);
+        string slug = video.Slug;
+        var query = new PublicGetVideoBySlugQuery(Slug: slug);
+
+        _videoRepositoryMock.SetupGetBySlug(slug, video);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
+    }
 }
