@@ -63,4 +63,20 @@ public class AdminUpdateArticleServiceTests
         article.Title.Should().Be("New title");
         article.Slug.Value.Should().StartWith("new-title");
     }
+
+    [Fact]
+    public async Task UpdateAsync_WhenTheTitleBaseIsUnchanged_ShouldKeepTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        CategoryEntity category = CategoryFactory.Create(Guid.NewGuid());
+        ArticleEntity article = ArticleFactory.CreateWithSlug(category.Id, "new-title");
+        _articleRepositoryMock.SetupGetByIdOrThrow(article);
+        _categoryRepositoryMock.SetupGetByIdOrThrow(category);
+
+        // Act
+        await _service.UpdateAsync(Command(article, "new-slug"), CancellationToken.None);
+
+        // Assert
+        article.Slug.Value.Should().Be("new-title");
+    }
 }
