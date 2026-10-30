@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Exceptions.Messages;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetPublicShortBySlug.V1;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.Infrastructure.Persistence;
 using _116.Content.TestData.Factories;
 
@@ -150,5 +151,55 @@ public class PublicGetPublicShortBySlugEndpointV1Tests(PostgresFixture db) : Bas
         PublicGetPublicShortBySlugResponse body = await response.ReadAsAsync<PublicGetPublicShortBySlugResponse>();
         body.ShortVideo.Author.Should().NotBeNull();
         body.ShortVideo.Author!.UserName.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task GetBySlug_WithARetiredSlug_ReturnsTheRecordUnderItsCurrentSlug()
+    {
+        // Arrange
+        ShortVideoEntity shortVideo = await SeedAsync<ContentDbContext, ShortVideoEntity>(ctx =>
+        {
+            ShortVideoEntity entity = ShortVideoFactory.Create();
+            ctx.ShortVideos.Add(entity);
+            ctx.ContentSlugs.Add(ContentSlugEntity.Create(EnumCoreContentType.Short, entity.Id, "a-slug-left-behind"));
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Shorts}/a-slug-left-behind");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        shortVideo.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetBySlug_WhenTheSlugIsKnownButTheRecordIsDeleted_ReturnsGone()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        await SeedAsync<ContentDbContext, ContentSlugEntity>(ctx =>
+        {
+            ContentSlugEntity row = ContentSlugEntity.Create(
+                EnumCoreContentType.Short,
+                deletedId,
+                "a-record-that-is-gone"
+            );
+            ctx.ContentSlugs.Add(row);
+            return row;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Shorts}/a-record-that-is-gone");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("ShortVideo"))
+        );
     }
 }
