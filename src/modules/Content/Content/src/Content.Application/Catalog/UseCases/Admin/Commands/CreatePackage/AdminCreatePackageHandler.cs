@@ -13,12 +13,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.CreatePackage
 /// Handles the <see cref="AdminCreatePackageCommand" /> to create a new content package.
 /// </summary>
 /// <param name="packageRepository">Repository for package data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="packageDtoService">Builds package projections with their categories resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreatePackageHandler(
     IPackageRepository packageRepository,
-    IContentUnitOfWork unitOfWork,
-    IPackageDtoService packageDtoService
+    IPackageDtoService packageDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreatePackageCommand, AdminCreatePackageResult>
 {
     /// <inheritdoc />

@@ -27,10 +27,10 @@ public class RefreshTokenRotationService(
     ISessionRepository sessionRepository,
     IRefreshTokenService refreshTokenService,
     IUserTokenStateRepository tokenStateRepository,
-    IIdentityUnitOfWork unitOfWork,
     SessionErrors sessionErrors,
     TimeProvider timeProvider,
-    ILogger<RefreshTokenRotationService> logger
+    ILogger<RefreshTokenRotationService> logger,
+    IIdentityUnitOfWork unitOfWork
 ) : IRefreshTokenRotationService
 {
     /// <summary>

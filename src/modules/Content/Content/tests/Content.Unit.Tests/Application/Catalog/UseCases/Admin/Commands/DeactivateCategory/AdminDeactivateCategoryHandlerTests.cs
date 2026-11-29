@@ -36,8 +36,8 @@ public class AdminDeactivateCategoryHandlerTests : BaseContentHandlerTest
         _fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminDeactivateCategoryHandler(
             _categoryRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             CreateCategoryDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object,
             TestErrorsFactory.CreateContentI18n()
         );
     }

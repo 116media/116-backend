@@ -13,13 +13,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateAlbum
 /// </summary>
 /// <param name="albumRepository">Repository for album data access operations.</param>
 /// <param name="artistRepository">Repository for artist profile data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="albumDtoService">Builds album projections with their covers resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateAlbumHandler(
     IAlbumRepository albumRepository,
     IArtistRepository artistRepository,
-    IContentUnitOfWork unitOfWork,
-    IAlbumDtoService albumDtoService
+    IAlbumDtoService albumDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateAlbumCommand, AdminCreateAlbumResult>
 {
     /// <inheritdoc />

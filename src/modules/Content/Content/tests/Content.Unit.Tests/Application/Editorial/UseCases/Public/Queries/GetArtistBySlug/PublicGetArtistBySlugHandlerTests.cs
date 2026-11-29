@@ -4,6 +4,7 @@ using _116.Content.Application.Editorial.Services;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetArtistBySlug;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.TestData;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Mocks.Repositories;
@@ -22,6 +23,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetArtistBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IArtistRepository> _artistRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<ILyricsRepository> _lyricsRepositoryMock;
     private readonly Mock<IVideoRepository> _videoRepositoryMock;
     private readonly PublicGetArtistBySlugHandler _handler;
@@ -47,7 +49,8 @@ public class PublicGetArtistBySlugHandlerTests : BaseContentHandlerTest
                     _videoRepositoryMock.Object,
                     CreateContentLookupService()
                 )
-            )
+            ),
+            _contentSlugRepositoryMock.Object
         );
     }
 
@@ -231,4 +234,27 @@ public class PublicGetArtistBySlugHandlerTests : BaseContentHandlerTest
     }
 
     #endregion
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheProfileIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-profile";
+        var query = new PublicGetArtistBySlugQuery(
+            retiredSlug,
+            new PaginatedRequest(0, 10),
+            new PaginatedRequest(0, 10)
+        );
+
+        _artistRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _artistRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Artist, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
+    }
 }

@@ -2,6 +2,7 @@ using _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateLyrics.Co
 using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateLyrics;
 
@@ -14,7 +15,8 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateLyric
 public class AdminCreateLyricsService(
     ICategoryRepository categoryRepository,
     ILyricsRepository lyricsRepository,
-    IVideoRepository videoRepository
+    IVideoRepository videoRepository,
+    IContentSlugRepository contentSlugRepository
 ) : IAdminCreateLyricsService
 {
     /// <inheritdoc />
@@ -24,8 +26,12 @@ public class AdminCreateLyricsService(
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.SongTitle,
-            isTakenAsync: async (candidate, ct) =>
-                await lyricsRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Lyrics,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             cancellationToken: cancellationToken
         );
 
@@ -37,6 +43,13 @@ public class AdminCreateLyricsService(
         }
 
         await lyricsRepository.AddAsync(lyrics: lyrics, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Lyrics,
+            contentId: lyrics.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
 
         return lyrics;
     }

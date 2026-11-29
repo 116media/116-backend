@@ -94,7 +94,8 @@ public class AdminUpdateVideoEndpointV1Tests(PostgresFixture db) : BaseApiTest(d
         AdminUpdateVideoResponse body = await response.ReadAsAsync<AdminUpdateVideoResponse>();
         body.Video.Id.Should().Be(video.Id);
         body.Video.Title.Should().Be(request.Title);
-        body.Video.Slug.Should().Be(video.Slug.Value);
+        // the slug now follows the title; the old one keeps resolving through slug history
+        body.Video.Slug.Should().NotBe(video.Slug.Value);
         body.Video.SocialBoost.Should().BeTrue();
 
         await using ContentDbContext verifyContext = CreateDbContext<ContentDbContext>();
@@ -163,5 +164,31 @@ public class AdminUpdateVideoEndpointV1Tests(PostgresFixture db) : BaseApiTest(d
             "MetaDescription",
             Localized<ArticleErrorMessage>(m => m.MetaDescriptionTooShort(ContentConstants.MinMetaDescriptionLength))
         );
+    }
+
+    [Fact]
+    public async Task UpdateVideo_WhenTheTitleBaseIsUnchanged_KeepsTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        (CategoryEntity category, VideoEntity video) = await SeedVideoAsync(categoryId =>
+            VideoFactory.CreateWithSlug(categoryId, "updated-video-title")
+        );
+        Client.AuthenticateAsSuperAdmin();
+        AdminUpdateVideoRequest request = new AdminUpdateVideoRequestBuilder()
+            .WithCategoryId(category.Id)
+            .WithTitle("Updated Video Title")
+            .WithDescription("An updated video description for integration testing.")
+            .WithMetaTitle("Updated meta title")
+            .WithMetaDescription("An updated meta description that comfortably exceeds the minimum length requirement.")
+            .Build();
+
+        // Act
+        var response = await Client.PutAsJsonAsync($"{ApiRoutes.Admin.Videos}/{video.Id}", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        AdminUpdateVideoResponse body = await response.ReadAsAsync<AdminUpdateVideoResponse>();
+        body.Video.Slug.Should().Be("updated-video-title");
     }
 }

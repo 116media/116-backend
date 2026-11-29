@@ -43,13 +43,13 @@ public class AdminAttachYoutubeVideoUrlHandlerTests : BaseContentHandlerTest
 
         _handler = new AdminAttachYoutubeVideoUrlHandler(
             _videoRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new VideoDtoService(
                 Mapper,
                 _fileStorageMock.Object,
                 _videoRepositoryMock.Object,
                 CreateContentLookupService()
             ),
+            _unitOfWorkMock.Object,
             TimeProvider.System
         );
     }

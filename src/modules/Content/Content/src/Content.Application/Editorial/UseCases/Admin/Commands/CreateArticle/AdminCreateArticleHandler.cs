@@ -12,13 +12,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtic
 /// </summary>
 /// <param name="createArticleService">Service resolving and staging the article.</param>
 /// <param name="articleRepository">Repository reloading the committed article.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="articleDtoService">Service assembling the article detail.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminCreateArticleHandler(
     IAdminCreateArticleService createArticleService,
     IArticleRepository articleRepository,
-    IContentUnitOfWork unitOfWork,
-    IArticleDtoService articleDtoService
+    IArticleDtoService articleDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminCreateArticleCommand, AdminCreateArticleResult>
 {
     /// <inheritdoc />

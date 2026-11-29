@@ -38,13 +38,13 @@ public class AdminUpdateVideoSeoHandlerTests : BaseContentHandlerTest
         _fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUpdateVideoSeoHandler(
             _videoRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new VideoDtoService(
                 Mapper,
                 _fileStorageMock.Object,
                 _videoRepositoryMock.Object,
                 CreateContentLookupService()
-            )
+            ),
+            _unitOfWorkMock.Object
         );
     }
 

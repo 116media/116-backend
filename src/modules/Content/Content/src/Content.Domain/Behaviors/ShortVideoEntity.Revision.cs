@@ -10,12 +10,12 @@ namespace _116.Content.Domain.Entities;
 public partial class ShortVideoEntity
 {
     /// <summary>
-    /// Updates the editable metadata fields of this short video.
-    /// Slug is immutable after creation to preserve public URLs.
+    /// Retitles the short and relinks it to its parent video. The slug follows the title through
+    /// <see cref="ReviseSlug" />, which the caller applies once the old slug is in history.
     /// </summary>
     /// <param name="title">The new display title.</param>
     /// <param name="videoId">Optional parent full video ID. <c>null</c> to make standalone.</param>
-    public void Update(string title, Guid? videoId)
+    public void ReviseTitle(string title, Guid? videoId)
     {
         if (string.IsNullOrWhiteSpace(value: title))
         {
@@ -50,5 +50,23 @@ public partial class ShortVideoEntity
     {
         ThumbnailFileId = thumbnailFileId;
         AddDomainEvent(new ShortVideoChangedEvent(ShortVideoId: Id));
+    }
+
+    /// <summary>
+    /// Moves the short to a new public URL. The caller records the old slug in history first,
+    /// so links already shared keep resolving.
+    /// </summary>
+    /// <param name="slug">The slug to serve the short under from now on.</param>
+    /// <returns><c>true</c> if the slug changed; otherwise <c>false</c>.</returns>
+    public bool ReviseSlug(string slug)
+    {
+        if (Slug.Value == slug)
+        {
+            return false;
+        }
+
+        Slug = slug;
+
+        return true;
     }
 }

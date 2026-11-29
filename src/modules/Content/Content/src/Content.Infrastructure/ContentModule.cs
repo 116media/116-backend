@@ -194,6 +194,7 @@ public static class ContentModule
         services.AddScoped<IPricingTierRepository, PricingTierRepository>();
         services.AddScoped<IPromotionLevelRepository, PromotionLevelRepository>();
         services.AddScoped<ITagRepository, TagRepository>();
+        services.AddScoped<IContentSlugRepository, ContentSlugRepository>();
         // One line per searchable type; nothing else in the search stack names them.
         services.AddScoped<ISearchDocumentProjector, ArticleSearchProjector>();
         services.AddScoped<ISearchDocumentProjector, VideoSearchProjector>();

@@ -12,13 +12,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateLyric
 /// </summary>
 /// <param name="updateLyricsService">Service resolving and applying the update.</param>
 /// <param name="lyricsRepository">Repository reloading the committed lyrics.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="lyricsDtoService">Service assembling the lyrics detail.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateLyricsHandler(
     IAdminUpdateLyricsService updateLyricsService,
     ILyricsRepository lyricsRepository,
-    IContentUnitOfWork unitOfWork,
-    ILyricsDtoService lyricsDtoService
+    ILyricsDtoService lyricsDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateLyricsCommand, AdminUpdateLyricsResult>
 {
     /// <inheritdoc />

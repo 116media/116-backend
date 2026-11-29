@@ -10,12 +10,12 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateLyric
 /// Handles the <see cref="AdminUpdateLyricsSeoCommand" /> to revise a lyrics page's SEO fields.
 /// </summary>
 /// <param name="lyricsRepository">Repository loading and reloading the lyrics.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="lyricsDtoService">Service assembling the lyrics detail.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateLyricsSeoHandler(
     ILyricsRepository lyricsRepository,
-    IContentUnitOfWork unitOfWork,
-    ILyricsDtoService lyricsDtoService
+    ILyricsDtoService lyricsDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateLyricsSeoCommand, AdminUpdateLyricsSeoResult>
 {
     /// <inheritdoc />

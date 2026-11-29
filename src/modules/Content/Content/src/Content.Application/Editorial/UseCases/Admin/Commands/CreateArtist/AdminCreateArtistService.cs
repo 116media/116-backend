@@ -2,6 +2,7 @@ using _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtist.Co
 using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtist;
 
@@ -10,16 +11,23 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.CreateArtis
 /// </summary>
 /// <param name="artistRepository">Repository checking the slug and staging the artist.</param>
 /// <param name="timeProvider">Clock the birthdate guard reads today from.</param>
-public class AdminCreateArtistService(IArtistRepository artistRepository, TimeProvider timeProvider)
-    : IAdminCreateArtistService
+public class AdminCreateArtistService(
+    IArtistRepository artistRepository,
+    IContentSlugRepository contentSlugRepository,
+    TimeProvider timeProvider
+) : IAdminCreateArtistService
 {
     /// <inheritdoc />
     public async Task<ArtistEntity> CreateAsync(AdminCreateArtistCommand command, CancellationToken cancellationToken)
     {
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: command.Name,
-            isTakenAsync: async (candidate, ct) =>
-                await artistRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Artist,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             cancellationToken: cancellationToken
         );
 
@@ -36,6 +44,13 @@ public class AdminCreateArtistService(IArtistRepository artistRepository, TimePr
         );
 
         await artistRepository.AddAsync(artist: artist, cancellationToken: cancellationToken);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Artist,
+            contentId: artist.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
 
         return artist;
     }

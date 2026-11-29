@@ -189,4 +189,34 @@ public class AdminUpdateLyricsEndpointV1Tests(PostgresFixture db) : BaseApiTest(
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
+
+    [Fact]
+    public async Task UpdateLyrics_WhenTheTitleBaseIsUnchanged_KeepsTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        CategoryEntity category = await SeedCategoryAsync();
+        LyricsEntity lyrics = await SeedAsync<ContentDbContext, LyricsEntity>(ctx =>
+        {
+            LyricsEntity l = LyricsFactory.CreateWithSlug(category.Id, "updated-song-title");
+            ctx.Lyrics.Add(l);
+            return l;
+        });
+
+        Client.AuthenticateAsSuperAdmin();
+        AdminUpdateLyricsRequest request = new AdminUpdateLyricsRequestBuilder()
+            .WithCategoryId(category.Id)
+            .WithSongTitle("Updated Song Title")
+            .WithArtistName("Updated Artist")
+            .WithLyricsText("Updated lyrics text that contains enough content to satisfy validation.")
+            .Build();
+
+        // Act
+        var response = await Client.PutAsJsonAsync($"{ApiRoutes.Admin.Lyrics}/{lyrics.Id}", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var body = await response.ReadAsAsync<AdminUpdateLyricsResponse>();
+        body.Lyrics.Slug.Should().Be("updated-song-title");
+    }
 }

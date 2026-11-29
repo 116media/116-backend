@@ -248,4 +248,67 @@ public class PublicGetArtistBySlugEndpointV1Tests(PostgresFixture db) : BaseApiT
     }
 
     #endregion
+
+    [Fact]
+    public async Task GetArtistBySlug_WithARetiredSlug_ReturnsTheProfileUnderItsCurrentSlug()
+    {
+        // Arrange
+        string slug = $"fally-ipupa-{Guid.NewGuid():N}";
+
+        ArtistEntity artist = await SeedAsync<ContentDbContext, ArtistEntity>(ctx =>
+        {
+            ContentTypeEntity contentType = ContentTypeFactory.Create();
+            CategoryEntity category = CategoryFactory.Create(contentType.Id);
+            ArtistEntity seeded = ArtistFactory.CreateWithSlug(slug);
+            LyricsEntity lyrics = LyricsFactory.CreatePublishedForArtist(category.Id, seeded.Id);
+
+            ctx.ContentTypes.Add(contentType);
+            ctx.Categories.Add(category);
+            ctx.Artists.Add(seeded);
+            ctx.Lyrics.Add(lyrics);
+            ctx.ContentSlugs.Add(ContentSlugEntity.Create(EnumCoreContentType.Artist, seeded.Id, "a-slug-left-behind"));
+
+            return seeded;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync(Routes.Public.Artists.BySlug("a-slug-left-behind"));
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        PublicGetArtistBySlugResponse body = await response.ReadAsAsync<PublicGetArtistBySlugResponse>();
+        body.Artist.Id.Should().Be(artist.Id);
+        body.Artist.Slug.Should().Be(slug);
+    }
+
+    [Fact]
+    public async Task GetArtistBySlug_WhenTheSlugIsKnownButTheProfileIsDeleted_ReturnsGone()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        await SeedAsync<ContentDbContext, ContentSlugEntity>(ctx =>
+        {
+            ContentSlugEntity row = ContentSlugEntity.Create(
+                EnumCoreContentType.Artist,
+                deletedId,
+                "a-profile-that-is-gone"
+            );
+            ctx.ContentSlugs.Add(row);
+            return row;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync(Routes.Public.Artists.BySlug("a-profile-that-is-gone"));
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Artist"))
+        );
+    }
 }

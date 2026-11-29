@@ -26,7 +26,8 @@ public class AdminUpdateLyricsServiceTests
         _service = new AdminUpdateLyricsService(
             _categoryRepositoryMock.Object,
             _lyricsRepositoryMock.Object,
-            _videoRepositoryMock.Object
+            _videoRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
         );
     }
 
@@ -61,7 +62,7 @@ public class AdminUpdateLyricsServiceTests
         // Assert
         result.Should().BeSameAs(lyrics);
         lyrics.SongTitle.Should().Be("New title");
-        lyrics.Slug.Value.Should().Be("old-slug");
+        lyrics.Slug.Value.Should().StartWith("new-title");
     }
 
     [Fact]
@@ -81,5 +82,21 @@ public class AdminUpdateLyricsServiceTests
             x => x.GetBySlugAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task UpdateAsync_WhenTheTitleBaseIsUnchanged_ShouldKeepTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        CategoryEntity category = CategoryFactory.Create(Guid.NewGuid());
+        LyricsEntity lyrics = LyricsFactory.CreateWithSlug(category.Id, "new-title");
+        _lyricsRepositoryMock.SetupGetByIdOrThrow(lyrics);
+        _categoryRepositoryMock.SetupGetByIdOrThrow(category);
+
+        // Act
+        await _service.UpdateAsync(Command(lyrics), CancellationToken.None);
+
+        // Assert
+        lyrics.Slug.Value.Should().Be("new-title");
     }
 }

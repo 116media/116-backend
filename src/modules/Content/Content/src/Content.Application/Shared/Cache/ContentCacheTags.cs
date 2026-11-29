@@ -65,6 +65,7 @@ public static class ContentCacheTags
             EnumCoreContentType.Video => Videos,
             EnumCoreContentType.Short => Shorts,
             EnumCoreContentType.Lyrics => Lyrics,
+            EnumCoreContentType.Artist => Artists,
             _ => Lookups,
         };
 }

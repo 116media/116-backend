@@ -12,12 +12,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.RemoveCategor
 /// Handles the <see cref="AdminRemoveCategoryPricingCommand" /> to drop a category's pricing row.
 /// </summary>
 /// <param name="categoryRepository">Repository loading the category aggregate.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="pricingDtoService">Service assembling the remaining pricing rows.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminRemoveCategoryPricingHandler(
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryPricingDtoService pricingDtoService
+    ICategoryPricingDtoService pricingDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminRemoveCategoryPricingCommand, AdminRemoveCategoryPricingResult>
 {
     /// <inheritdoc />

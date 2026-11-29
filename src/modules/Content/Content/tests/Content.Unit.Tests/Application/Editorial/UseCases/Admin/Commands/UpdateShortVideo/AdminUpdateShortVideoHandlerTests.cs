@@ -1,5 +1,6 @@
 using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateShortVideo;
+using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Persistence;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
@@ -37,8 +38,9 @@ public class AdminUpdateShortVideoHandlerTests : BaseContentHandlerTest
 
         _handler = new AdminUpdateShortVideoHandler(
             _shortVideoRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateShortVideoDtoService(_fileStorageMock.Object)
+            CreateShortVideoDtoService(_fileStorageMock.Object),
+            MockContentSlugRepository.Create().Object,
+            _unitOfWorkMock.Object
         );
     }
 
@@ -144,4 +146,23 @@ public class AdminUpdateShortVideoHandlerTests : BaseContentHandlerTest
     }
 
     #endregion
+
+    [Fact]
+    public async Task Handle_WhenTheTitleBaseIsUnchanged_ShouldKeepTheSlug()
+    {
+        // Arrange — the stored slug already matches the incoming title, so this is a save, not a rename
+        ShortVideoEntity existing = ShortVideoFactory.CreateWithSlug(
+            SlugHelper.ToSlug(TestConstants.ShortVideo.ValidTitle)
+        );
+        string slugBefore = existing.Slug.Value;
+        var command = BuildCommand(id: existing.Id.ToString());
+
+        _shortVideoRepositoryMock.SetupGetByIdOrThrow(existing);
+
+        // Act
+        await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        existing.Slug.Value.Should().Be(slugBefore);
+    }
 }

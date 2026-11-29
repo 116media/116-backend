@@ -34,8 +34,8 @@ public class AdminUpdateArtistHandlerTests
         Mock<IFileStorageService> fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUpdateArtistHandler(
             _artistRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new ArtistDtoService(fileStorageMock.Object),
+            _unitOfWorkMock.Object,
             TimeProvider.System
         );
     }

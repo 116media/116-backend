@@ -17,7 +17,7 @@ public sealed partial class VideoEntity
     /// </summary>
     /// <param name="title">The video title.</param>
     /// <returns><c>true</c> if the title changed; otherwise <c>false</c>.</returns>
-    public bool Retitle(string title)
+    public bool ReviseTitle(string title)
     {
         ContentPublicationState.EnsureEditable(status: Status, contentType: EnumCoreContentType.Video);
 
@@ -55,7 +55,7 @@ public sealed partial class VideoEntity
     /// </summary>
     /// <param name="categoryId">The category this video belongs to.</param>
     /// <returns><c>true</c> if the category changed; otherwise <c>false</c>.</returns>
-    public bool Recategorize(Guid categoryId)
+    public bool ReviseCategory(Guid categoryId)
     {
         ContentPublicationState.EnsureEditable(status: Status, contentType: EnumCoreContentType.Video);
 
@@ -205,6 +205,24 @@ public sealed partial class VideoEntity
             Tags.Add(VideoTagEntity.Create(id: Guid.NewGuid(), videoId: Id, tagId: tagId));
             AddDomainEvent(new TagGraphChangedEvent(TagId: tagId));
         }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Moves the video to a new public URL. The caller records the old slug in history first,
+    /// so links already shared keep resolving.
+    /// </summary>
+    /// <param name="slug">The slug to serve the video under from now on.</param>
+    /// <returns><c>true</c> if the slug changed; otherwise <c>false</c>.</returns>
+    public bool ReviseSlug(string slug)
+    {
+        if (Slug.Value == slug)
+        {
+            return false;
+        }
+
+        Slug = slug;
 
         return true;
     }

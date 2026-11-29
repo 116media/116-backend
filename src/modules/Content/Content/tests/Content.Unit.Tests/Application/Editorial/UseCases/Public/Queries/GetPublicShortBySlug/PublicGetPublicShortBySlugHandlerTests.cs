@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetPublicShortBySlug;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.TestData;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Mocks.Repositories;
@@ -25,6 +26,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IShortVideoRepository> _shortVideoRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<IUserLookupService> _userLookupMock;
     private readonly Mock<IFileStorageService> _fileStorageMock;
     private readonly PublicGetPublicShortBySlugHandler _handler;
@@ -40,7 +42,8 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
 
         _handler = new PublicGetPublicShortBySlugHandler(
             _shortVideoRepositoryMock.Object,
-            CreateShortVideoDtoService(_fileStorageMock.Object, _userLookupMock.Object)
+            CreateShortVideoDtoService(_fileStorageMock.Object, _userLookupMock.Object),
+            _contentSlugRepositoryMock.Object
         );
     }
 
@@ -79,7 +82,7 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
     }
 
     [Fact]
-    public async Task Handle_WhenShortVideoExistsButInactive_ShouldThrowNotFoundException()
+    public async Task Handle_WhenShortVideoExistsButInactive_ShouldThrowGoneException()
     {
         // Arrange
         ShortVideoEntity inactiveShortVideo = ShortVideoFactory.CreateInactive();
@@ -91,8 +94,8 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
         // Act
         Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
 
-        // Assert
-        await act.Should().ThrowAsync<NotFoundException>();
+        // Assert — the short existed and was withdrawn, which is 410 rather than 404
+        await act.Should().ThrowAsync<GoneException>();
     }
 
     [Fact]
@@ -138,5 +141,43 @@ public class PublicGetPublicShortBySlugHandlerTests : BaseContentHandlerTest
             x => x.HasBookmarkedAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasRetired_ShouldResolveItThroughSlugHistory()
+    {
+        // Arrange
+        ShortVideoEntity shortVideo = ShortVideoFactory.Create();
+        const string retiredSlug = "the-old-slug";
+        var query = new PublicGetPublicShortBySlugQuery(Slug: retiredSlug);
+
+        _shortVideoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _shortVideoRepositoryMock.SetupGetByIdAsync(shortVideo.Id, shortVideo);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Short, retiredSlug, shortVideo.Id);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheRecordIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-record";
+        var query = new PublicGetPublicShortBySlugQuery(Slug: retiredSlug);
+
+        _shortVideoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _shortVideoRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Short, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
     }
 }

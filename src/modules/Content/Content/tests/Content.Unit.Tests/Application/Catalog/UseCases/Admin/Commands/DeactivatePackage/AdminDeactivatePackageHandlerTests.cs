@@ -32,8 +32,8 @@ public class AdminDeactivatePackageHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _handler = new AdminDeactivatePackageHandler(
             _packageRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             CreatePackageDtoService(),
+            _unitOfWorkMock.Object,
             TestErrorsFactory.CreateContentI18n()
         );
     }

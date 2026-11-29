@@ -1295,6 +1295,60 @@ namespace _116.Content.Infrastructure.Persistence.Migrations
                     b.ToTable("content_payments", "content");
                 });
 
+            modelBuilder.Entity("_116.Content.Domain.Entities.ContentSlugEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ContentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("content_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_current");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(220)
+                        .HasColumnType("character varying(220)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_content_slugs");
+
+                    b.HasIndex("ContentType", "ContentId")
+                        .HasDatabaseName("ix_content_slugs_content_type_content_id");
+
+                    b.HasIndex("ContentType", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_content_slugs_content_type_slug");
+
+                    b.ToTable("content_slugs", "content");
+                });
+
             modelBuilder.Entity("_116.Content.Domain.Entities.ContentTypeEntity", b =>
                 {
                     b.Property<Guid>("Id")

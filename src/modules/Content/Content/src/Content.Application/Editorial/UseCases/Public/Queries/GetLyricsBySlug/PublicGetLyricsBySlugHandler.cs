@@ -1,4 +1,5 @@
 using _116.BuildingBlocks.Application.CQRS;
+using _116.BuildingBlocks.Application.Exceptions;
 using _116.Content.Application.Editorial.Services;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetLyricsBySlug.Contracts;
 using _116.Content.Application.Shared.Errors;
@@ -15,10 +16,12 @@ namespace _116.Content.Application.Editorial.UseCases.Public.Queries.GetLyricsBy
 /// <param name="lyricsRepository">Repository resolving the lyrics and the like state.</param>
 /// <param name="pageService">Service assembling the page links.</param>
 /// <param name="lyricsDtoService">Service assembling the public lyrics detail.</param>
+/// <param name="contentSlugRepository">Repository resolving slugs the record no longer uses.</param>
 public class PublicGetLyricsBySlugHandler(
     ILyricsRepository lyricsRepository,
     IPublicLyricsPageService pageService,
-    ILyricsDtoService lyricsDtoService
+    ILyricsDtoService lyricsDtoService,
+    IContentSlugRepository contentSlugRepository
 ) : IQueryHandler<PublicGetLyricsBySlugQuery, PublicGetLyricsBySlugResult>
 {
     /// <inheritdoc />
@@ -32,7 +35,19 @@ public class PublicGetLyricsBySlugHandler(
             cancellationToken: cancellationToken
         );
 
-        if (lyrics is null || lyrics.Status != EnumContentStatus.Published)
+        lyrics ??= await ResolveRetiredSlugAsync(slug: query.Slug, cancellationToken: cancellationToken);
+
+        if (lyrics is null)
+        {
+            throw LyricsErrors.NotFound(id: Guid.Empty);
+        }
+
+        if (lyrics.Status == EnumContentStatus.Archived)
+        {
+            throw LyricsErrors.Gone(lyrics.Id);
+        }
+
+        if (lyrics.Status != EnumContentStatus.Published)
         {
             throw LyricsErrors.NotFound(id: Guid.Empty);
         }
@@ -58,5 +73,31 @@ public class PublicGetLyricsBySlugHandler(
             AlbumTracks: links.AlbumTracks,
             StreamingLinks: links.StreamingLinks
         );
+    }
+
+    /// <summary>
+    /// Looks a slug the live table no longer carries up in the slug history, so a URL shared
+    /// before a rename still reaches its record. Only runs on the path that would 404 anyway.
+    /// </summary>
+    /// <param name="slug">The slug from the incoming URL.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
+    /// <returns>The record the retired slug belongs to, or null when the slug was never used.</returns>
+    /// <exception cref="GoneException">Thrown when the slug is known but its record is deleted.</exception>
+    private async Task<LyricsEntity?> ResolveRetiredSlugAsync(string slug, CancellationToken cancellationToken)
+    {
+        Guid? contentId = await contentSlugRepository.ResolveAsync(
+            contentType: EnumCoreContentType.Lyrics,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
+
+        if (contentId is not { } id)
+        {
+            return null;
+        }
+
+        LyricsEntity? record = await lyricsRepository.GetByIdAsync(id: id, cancellationToken: cancellationToken);
+
+        return record ?? throw LyricsErrors.Gone(id);
     }
 }

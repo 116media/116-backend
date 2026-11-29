@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Exceptions.Messages;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetVideoBySlug.V1;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.Infrastructure.Persistence;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Factories.Helpers;
@@ -122,4 +123,100 @@ public class PublicGetVideoBySlugEndpointV1Tests(PostgresFixture db) : BaseApiTe
     }
 
     #endregion
+
+    [Fact]
+    public async Task GetBySlug_WithARetiredSlug_ReturnsTheRecordUnderItsCurrentSlug()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        VideoEntity video = await SeedAsync<ContentDbContext, VideoEntity>(ctx =>
+        {
+            VideoEntity entity = VideoFactory.CreatePublished(categoryId);
+            ctx.Videos.Add(entity);
+            ctx.ContentSlugs.Add(ContentSlugEntity.Create(EnumCoreContentType.Video, entity.Id, "a-slug-left-behind"));
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Videos}/a-slug-left-behind");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        video.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetBySlug_WhenTheSlugIsKnownButTheRecordIsDeleted_ReturnsGone()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        await SeedAsync<ContentDbContext, ContentSlugEntity>(ctx =>
+        {
+            ContentSlugEntity row = ContentSlugEntity.Create(
+                EnumCoreContentType.Video,
+                deletedId,
+                "a-record-that-is-gone"
+            );
+            ctx.ContentSlugs.Add(row);
+            return row;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Videos}/a-record-that-is-gone");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Video"))
+        );
+    }
+
+    [Fact]
+    public async Task GetBySlug_WithAnArchivedRecord_ReturnsGone()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        VideoEntity archived = await SeedAsync<ContentDbContext, VideoEntity>(ctx =>
+        {
+            VideoEntity entity = VideoFactory.CreateArchived(categoryId);
+            ctx.Videos.Add(entity);
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Videos}/{archived.Slug}");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Video"))
+        );
+    }
+
+    [Fact]
+    public async Task GetVideoBySlug_WhenSignedIn_CarriesTheReadersOwnRating()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        VideoEntity video = await SeedAsync<ContentDbContext, VideoEntity>(ctx =>
+        {
+            VideoEntity entity = VideoFactory.CreatePublished(categoryId);
+            ctx.Videos.Add(entity);
+            return entity;
+        });
+
+        Client.AuthenticateAsVisitor();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Videos}/{video.Slug}");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
 }

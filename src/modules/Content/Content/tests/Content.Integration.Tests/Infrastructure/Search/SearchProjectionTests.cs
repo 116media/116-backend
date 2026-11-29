@@ -128,7 +128,7 @@ public class SearchProjectionTests(PostgresFixture postgres) : BaseRepositoryTes
         await using (var context = CreateDbContext<ContentDbContext>())
         {
             ShortVideoEntity tracked = await context.ShortVideos.FirstAsync(candidate => candidate.Id == shortVideo.Id);
-            tracked.Update("Teaser apres montage", videoId: null);
+            tracked.ReviseTitle("Teaser apres montage", videoId: null);
             await context.SaveChangesAsync();
         }
 

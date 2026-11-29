@@ -32,8 +32,8 @@ public class AdminRemovePackageSlotHandlerTests : BaseContentHandlerTest
         _unitOfWorkMock = MockContentUnitOfWork.Create();
         _handler = new AdminRemovePackageSlotHandler(
             _packageRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreatePackageDtoService()
+            CreatePackageDtoService(),
+            _unitOfWorkMock.Object
         );
     }
 

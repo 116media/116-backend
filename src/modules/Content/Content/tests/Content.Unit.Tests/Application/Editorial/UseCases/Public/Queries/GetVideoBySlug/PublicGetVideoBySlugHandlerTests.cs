@@ -5,6 +5,7 @@ using _116.Content.Application.Shared.Errors;
 using _116.Content.Application.Shared.Errors.Facade;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.TestData;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Mocks.Repositories;
@@ -24,6 +25,7 @@ namespace _116.Content.Unit.Tests.Application.Editorial.UseCases.Public.Queries.
 public class PublicGetVideoBySlugHandlerTests : BaseContentHandlerTest
 {
     private readonly Mock<IVideoRepository> _videoRepositoryMock;
+    private readonly Mock<IContentSlugRepository> _contentSlugRepositoryMock = MockContentSlugRepository.Create();
     private readonly Mock<IFileStorageService> _fileStorageMock;
     private readonly Mock<IArtistRepository> _artistRepositoryMock;
     private readonly PublicGetVideoBySlugHandler _handler;
@@ -43,7 +45,8 @@ public class PublicGetVideoBySlugHandlerTests : BaseContentHandlerTest
                 _fileStorageMock.Object,
                 _videoRepositoryMock.Object,
                 CreateContentLookupService()
-            )
+            ),
+            _contentSlugRepositoryMock.Object
         );
     }
 
@@ -152,5 +155,60 @@ public class PublicGetVideoBySlugHandlerTests : BaseContentHandlerTest
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugWasRetired_ShouldResolveItThroughSlugHistory()
+    {
+        // Arrange
+        VideoEntity video = VideoFactory.CreatePublished(CategoryId);
+        const string retiredSlug = "the-old-slug";
+        var query = new PublicGetVideoBySlugQuery(Slug: retiredSlug);
+
+        _videoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _videoRepositoryMock.SetupGetByIdAsync(video.Id, video);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Video, retiredSlug, video.Id);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task Handle_WhenSlugIsKnownButTheRecordIsDeleted_ShouldThrowGoneException()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        const string retiredSlug = "a-deleted-record";
+        var query = new PublicGetVideoBySlugQuery(Slug: retiredSlug);
+
+        _videoRepositoryMock.SetupGetBySlug(retiredSlug, null);
+        _videoRepositoryMock.SetupGetByIdAsync(deletedId, null);
+        _contentSlugRepositoryMock.SetupResolves(EnumCoreContentType.Video, retiredSlug, deletedId);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheRecordIsArchived_ShouldThrowGoneException()
+    {
+        // Arrange
+        VideoEntity video = VideoFactory.CreateArchived(CategoryId);
+        string slug = video.Slug;
+        var query = new PublicGetVideoBySlugQuery(Slug: slug);
+
+        _videoRepositoryMock.SetupGetBySlug(slug, video);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<GoneException>();
     }
 }

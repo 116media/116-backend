@@ -11,12 +11,12 @@ namespace _116.Content.Application.Commerce.UseCases.Admin.Commands.EditOrder;
 /// Handles the <see cref="AdminEditOrderCommand" /> to change an order's customer or package.
 /// </summary>
 /// <param name="editOrderService">Service resolving and applying the edit.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="orderDtoService">Service assembling the order summary.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminEditOrderHandler(
     IAdminEditOrderService editOrderService,
-    IContentUnitOfWork unitOfWork,
-    IContentOrderDtoService orderDtoService
+    IContentOrderDtoService orderDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminEditOrderCommand, AdminEditOrderResult>
 {
     /// <inheritdoc />

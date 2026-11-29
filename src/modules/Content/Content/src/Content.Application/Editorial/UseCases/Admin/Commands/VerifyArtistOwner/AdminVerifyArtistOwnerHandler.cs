@@ -14,13 +14,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.VerifyArtis
 /// profile's ownership claim.
 /// </summary>
 /// <param name="artistRepository">Repository for artist profile data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="artistDtoService">Builds artist projections with their avatars resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="timeProvider">Clock stamping the ownership verification time.</param>
 public class AdminVerifyArtistOwnerHandler(
     IArtistRepository artistRepository,
-    IContentUnitOfWork unitOfWork,
     IArtistDtoService artistDtoService,
+    IContentUnitOfWork unitOfWork,
     TimeProvider timeProvider
 ) : ICommandHandler<AdminVerifyArtistOwnerCommand, AdminVerifyArtistOwnerResult>
 {

@@ -40,8 +40,8 @@ public class AdminUploadCategoryPosterHandlerTests : BaseContentHandlerTest
         _handler = new AdminUploadCategoryPosterHandler(
             _categoryRepositoryMock.Object,
             _fileStorageMock.Object,
-            _unitOfWorkMock.Object,
-            CreateCategoryDtoService(_fileStorageMock.Object)
+            CreateCategoryDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 

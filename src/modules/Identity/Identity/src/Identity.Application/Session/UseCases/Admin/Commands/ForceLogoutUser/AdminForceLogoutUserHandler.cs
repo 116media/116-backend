@@ -14,12 +14,12 @@ namespace _116.Identity.Application.Session.UseCases.Admin.Commands.ForceLogoutU
 /// for the admin-driven mass sign-out.
 /// </summary>
 /// <param name="sessionRepository">Repository for session data access operations.</param>
-/// <param name="unitOfWork">Unit of work for transaction management.</param>
 /// <param name="authRepository">Repository resolving the target user.</param>
+/// <param name="unitOfWork">Unit of work for transaction management.</param>
 public class AdminForceLogoutUserHandler(
     ISessionRepository sessionRepository,
-    IIdentityUnitOfWork unitOfWork,
-    IAuthRepository authRepository
+    IAuthRepository authRepository,
+    IIdentityUnitOfWork unitOfWork
 ) : ICommandHandler<AdminForceLogoutUserCommand, AdminForceLogoutUserResult>
 {
     /// <summary>

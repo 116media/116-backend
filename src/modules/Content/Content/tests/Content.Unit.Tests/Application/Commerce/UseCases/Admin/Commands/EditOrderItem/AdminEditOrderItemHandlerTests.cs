@@ -42,8 +42,8 @@ public class AdminEditOrderItemHandlerTests : BaseContentHandlerTest
                 _categoryRepositoryMock.Object,
                 _promotionLevelRepositoryMock.Object
             ),
-            _unitOfWorkMock.Object,
-            CreateOrderDtoService()
+            CreateOrderDtoService(),
+            _unitOfWorkMock.Object
         );
     }
 

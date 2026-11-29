@@ -254,7 +254,7 @@ public class ShortVideoEntityTests
         ShortVideoEntity shortVideo = CreateStandalone();
 
         // Act
-        shortVideo.Update("New Title", null);
+        shortVideo.ReviseTitle("New Title", null);
 
         // Assert
         shortVideo.Title.Should().Be("New Title");
@@ -271,7 +271,7 @@ public class ShortVideoEntityTests
         Guid parentVideoId = Guid.NewGuid();
 
         // Act
-        shortVideo.Update("Updated", parentVideoId);
+        shortVideo.ReviseTitle("Updated", parentVideoId);
 
         // Assert
         shortVideo.VideoId.Should().Be(parentVideoId);
@@ -292,7 +292,7 @@ public class ShortVideoEntityTests
         );
 
         // Act
-        shortVideo.Update("Standalone Now", null);
+        shortVideo.ReviseTitle("Standalone Now", null);
 
         // Assert
         shortVideo.VideoId.Should().BeNull();
@@ -309,7 +309,7 @@ public class ShortVideoEntityTests
         ShortVideoEntity shortVideo = CreateStandalone();
 
         // Act
-        Action act = () => shortVideo.Update(invalidTitle!, null);
+        Action act = () => shortVideo.ReviseTitle(invalidTitle!, null);
 
         // Assert
         act.Should().Throw<ContentRuleException>().Which.Code.Should().Be(ContentRuleCodes.ShortVideoTitleRequired);
@@ -361,4 +361,33 @@ public class ShortVideoEntityTests
     }
 
     #endregion
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var shortVideo = CreateStandalone();
+
+        // Act
+        bool changed = shortVideo.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        shortVideo.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var shortVideo = CreateStandalone();
+        string current = shortVideo.Slug.Value;
+
+        // Act
+        bool changed = shortVideo.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        shortVideo.Slug.Value.Should().Be(current);
+    }
 }

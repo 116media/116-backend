@@ -34,8 +34,8 @@ public class RefreshTokenReplaySecurityHandlerTests
 
         _handler = new RefreshTokenReplaySecurityHandler(
             _sessionRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             _userLookupServiceMock.Object,
+            _unitOfWorkMock.Object,
             _dispatcherMock.Object,
             NullLogger<RefreshTokenReplaySecurityHandler>.Instance
         );

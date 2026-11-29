@@ -42,8 +42,8 @@ public class PublicAddCommentReplyHandlerTests : BaseContentHandlerTest
         _fileStorageMock = new Mock<IFileStorageService>();
         _handler = new PublicAddCommentReplyHandler(
             _articleCommentRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new ArticleCommentDtoService(_userLookupMock.Object, _fileStorageMock.Object),
+            _unitOfWorkMock.Object,
             TestErrorsFactory.CreateContentI18n()
         );
     }

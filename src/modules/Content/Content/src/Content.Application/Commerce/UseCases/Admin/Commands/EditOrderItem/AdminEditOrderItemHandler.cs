@@ -11,12 +11,12 @@ namespace _116.Content.Application.Commerce.UseCases.Admin.Commands.EditOrderIte
 /// Handles the <see cref="AdminEditOrderItemCommand" /> to change an item of a draft order.
 /// </summary>
 /// <param name="editItemService">Service resolving and applying the edit.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="orderDtoService">Service assembling the item DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminEditOrderItemHandler(
     IAdminEditOrderItemService editItemService,
-    IContentUnitOfWork unitOfWork,
-    IContentOrderDtoService orderDtoService
+    IContentOrderDtoService orderDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminEditOrderItemCommand, AdminEditOrderItemResult>
 {
     /// <inheritdoc />

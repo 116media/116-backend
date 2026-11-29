@@ -11,13 +11,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.ApproveLyri
 /// Resolves the approval for the admin approve-submission use case.
 /// </summary>
 /// <param name="submissionRepository">Repository loading the submission.</param>
-/// <param name="lyricsRepository">Repository checking the slug.</param>
 /// <param name="categoryRepository">Repository resolving the default lyrics category.</param>
+/// <param name="contentSlugRepository">Repository claiming the slug the lyrics publish under.</param>
 /// <param name="i18n">Single i18n entry point for the Content module.</param>
 public class AdminApproveLyricsSubmissionService(
     ILyricsSubmissionRepository submissionRepository,
-    ILyricsRepository lyricsRepository,
     ICategoryRepository categoryRepository,
+    IContentSlugRepository contentSlugRepository,
     ContentI18n i18n
 ) : IAdminApproveLyricsSubmissionService
 {
@@ -40,33 +40,43 @@ public class AdminApproveLyricsSubmissionService(
 
         string slug = await SlugHelper.ToAvailableSlugAsync(
             name: submission.SongTitle,
-            isTakenAsync: async (candidate, ct) =>
-                await lyricsRepository.GetBySlugAsync(slug: candidate, cancellationToken: ct) is not null,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Lyrics,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
             cancellationToken: cancellationToken
         );
 
-        // Community submissions never carry a customer or order, so approval always files under the default free category.
         CategoryEntity? category = await categoryRepository.GetDefaultLyricsCategoryAsync(
             cancellationToken: cancellationToken
         );
 
-        if (category is null)
+        if (category is not null)
         {
-            throw i18n.Category.DefaultLyricsCategoryNotConfigured();
+            LyricsEntity lyrics = LyricsEntity.CreateFree(
+                id: Guid.NewGuid(),
+                categoryId: category.Id,
+                videoId: null,
+                songTitle: submission.SongTitle,
+                artistName: submission.ArtistName,
+                lyricsText: submission.LyricsText,
+                language: submission.Language,
+                slug: slug,
+                authorId: reviewerId
+            );
+
+            await contentSlugRepository.RecordAsync(
+                contentType: EnumCoreContentType.Lyrics,
+                contentId: lyrics.Id,
+                slug: slug,
+                cancellationToken: cancellationToken
+            );
+
+            return new ApprovedSubmissionData(Submission: submission, Lyrics: lyrics);
         }
 
-        LyricsEntity lyrics = LyricsEntity.CreateFree(
-            id: Guid.NewGuid(),
-            categoryId: category.Id,
-            videoId: null,
-            songTitle: submission.SongTitle,
-            artistName: submission.ArtistName,
-            lyricsText: submission.LyricsText,
-            language: submission.Language,
-            slug: slug,
-            authorId: reviewerId
-        );
-
-        return new ApprovedSubmissionData(Submission: submission, Lyrics: lyrics);
+        throw i18n.Category.DefaultLyricsCategoryNotConfigured();
     }
 }

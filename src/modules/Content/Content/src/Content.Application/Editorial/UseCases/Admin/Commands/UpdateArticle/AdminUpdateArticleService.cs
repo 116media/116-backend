@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateArticle.Contracts;
+using _116.Content.Application.Shared.Helpers;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
 using _116.Content.Domain.Enums;
@@ -13,7 +14,8 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateArtic
 /// <param name="articleRepository">Repository loading the article and checking the slug.</param>
 public partial class AdminUpdateArticleService(
     ICategoryRepository categoryRepository,
-    IArticleRepository articleRepository
+    IArticleRepository articleRepository,
+    IContentSlugRepository contentSlugRepository
 ) : IAdminUpdateArticleService
 {
     private static readonly Regex CloudinaryUrlRegex = MyRegex();
@@ -38,8 +40,10 @@ public partial class AdminUpdateArticleService(
             .Select(img => img.StorageKey)
             .ToList();
 
-        article.Recategorize(categoryId: command.CategoryId);
-        article.Retitle(title: command.Title);
+        article.ReviseCategory(categoryId: command.CategoryId);
+        article.ReviseTitle(title: command.Title);
+        await ApplyRenamedSlugAsync(article: article, title: command.Title, cancellationToken: cancellationToken);
+
         article.ReviseBody(
             headline: command.Headline,
             body: command.Body,
@@ -61,4 +65,40 @@ public partial class AdminUpdateArticleService(
         "en-RW"
     )]
     private static partial Regex MyRegex();
+
+    /// <summary>
+    /// Moves the article to a slug built from its new title, keeping the old one resolving. Compares
+    /// the base rather than the whole slug, so a save that does not change the title is not a rename.
+    /// </summary>
+    /// <param name="article">The article being updated.</param>
+    /// <param name="title">The title the slug should follow.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
+    private async Task ApplyRenamedSlugAsync(ArticleEntity article, string title, CancellationToken cancellationToken)
+    {
+        if (SlugHelper.BaseOf(article.Slug.Value) == SlugHelper.ToSlug(title))
+        {
+            return;
+        }
+
+        string slug = await SlugHelper.ToAvailableSlugAsync(
+            name: title,
+            isTakenAsync: (candidate, ct) =>
+                contentSlugRepository.IsTakenAsync(
+                    contentType: EnumCoreContentType.Article,
+                    slug: candidate,
+                    cancellationToken: ct
+                ),
+            unique: true,
+            cancellationToken: cancellationToken
+        );
+
+        article.ReviseSlug(slug: slug);
+
+        await contentSlugRepository.RecordAsync(
+            contentType: EnumCoreContentType.Article,
+            contentId: article.Id,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
+    }
 }

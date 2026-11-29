@@ -13,13 +13,13 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.UpdateCategor
 /// </summary>
 /// <param name="updateCategoryService">Service loading and gating the category.</param>
 /// <param name="categoryRepository">Repository resolving the current holders and reloading the result.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="categoryDtoService">Service assembling the category DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateCategoryHandler(
     IAdminUpdateCategoryService updateCategoryService,
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryDtoService categoryDtoService
+    ICategoryDtoService categoryDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateCategoryCommand, AdminUpdateCategoryResult>
 {
     /// <inheritdoc />
@@ -61,15 +61,14 @@ public class AdminUpdateCategoryHandler(
                     }
                 }
 
-                // The partial unique indexes are checked per statement, so the clear must reach the database before the set.
                 if (hasClearedPredecessor)
                 {
                     await unitOfWork.CommitAsync(cancellationToken: ct);
                 }
 
                 category.Rename(name: command.Name);
-                category.Redescribe(description: command.Description);
-                category.Reclassify(
+                category.ReviseDescription(description: command.Description);
+                category.ReviseFeedPlacement(
                     isGossip: command.IsGossip,
                     isExclusive: command.IsExclusive,
                     isDefaultForLyrics: command.IsDefaultForLyrics

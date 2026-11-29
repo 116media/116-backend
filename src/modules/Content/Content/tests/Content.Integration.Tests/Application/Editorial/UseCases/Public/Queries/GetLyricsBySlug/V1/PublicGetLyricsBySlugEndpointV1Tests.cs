@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Exceptions.Messages;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetLyricsBySlug.V1;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.Infrastructure.Persistence;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Factories.Helpers;
@@ -291,5 +292,80 @@ public class PublicGetLyricsBySlugEndpointV1Tests(PostgresFixture db) : BaseApiT
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         PublicGetLyricsBySlugResponse body = await response.ReadAsAsync<PublicGetLyricsBySlugResponse>();
         body.Lyrics.IsLiked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetBySlug_WithARetiredSlug_ReturnsTheRecordUnderItsCurrentSlug()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        LyricsEntity lyrics = await SeedAsync<ContentDbContext, LyricsEntity>(ctx =>
+        {
+            LyricsEntity entity = LyricsFactory.CreatePublishedWithSlug(categoryId, "the-current-lyrics");
+            ctx.Lyrics.Add(entity);
+            ctx.ContentSlugs.Add(ContentSlugEntity.Create(EnumCoreContentType.Lyrics, entity.Id, "a-slug-left-behind"));
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Lyrics}/a-slug-left-behind");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        lyrics.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetBySlug_WhenTheSlugIsKnownButTheRecordIsDeleted_ReturnsGone()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        await SeedAsync<ContentDbContext, ContentSlugEntity>(ctx =>
+        {
+            ContentSlugEntity row = ContentSlugEntity.Create(
+                EnumCoreContentType.Lyrics,
+                deletedId,
+                "a-record-that-is-gone"
+            );
+            ctx.ContentSlugs.Add(row);
+            return row;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Lyrics}/a-record-that-is-gone");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Lyrics"))
+        );
+    }
+
+    [Fact]
+    public async Task GetBySlug_WithAnArchivedRecord_ReturnsGone()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        LyricsEntity archived = await SeedAsync<ContentDbContext, LyricsEntity>(ctx =>
+        {
+            LyricsEntity entity = LyricsFactory.CreateArchived(categoryId);
+            ctx.Lyrics.Add(entity);
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Lyrics}/{archived.Slug}");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Lyrics"))
+        );
     }
 }

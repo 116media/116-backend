@@ -20,14 +20,14 @@ namespace _116.Content.Application.Editorial.EventHandlers;
 /// thumbnail-less until a later attach lands the asset.
 /// </summary>
 /// <param name="videoRepository">Repository for video data access operations.</param>
-/// <param name="unitOfWork">Unit of Work committing the thumbnail attachment.</param>
 /// <param name="youtubeThumbnailService">Service for downloading YouTube video thumbnails.</param>
+/// <param name="unitOfWork">Unit of Work committing the thumbnail attachment.</param>
 /// <param name="logger">Logger for skipped thumbnail resolutions.</param>
 public class VideoYoutubeUrlAttachedThumbnailHandler(
     IVideoRepository videoRepository,
-    IContentUnitOfWork unitOfWork,
     IFileStorageService fileStorage,
     IYoutubeThumbnailService youtubeThumbnailService,
+    IContentUnitOfWork unitOfWork,
     ILogger<VideoYoutubeUrlAttachedThumbnailHandler> logger
 ) : IDomainEventHandler<VideoYoutubeUrlAttachedEvent>
 {

@@ -42,6 +42,7 @@ public class PublicSubmitLyricsHandlerTests
                 _artistRepositoryMock.Object,
                 _categoryRepositoryMock.Object,
                 _lyricsRepositoryMock.Object,
+                MockContentSlugRepository.Create().Object,
                 _i18n
             ),
             _submissionRepositoryMock.Object,

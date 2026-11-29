@@ -11,12 +11,12 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateVideo
 /// Handles the <see cref="AdminUpdateVideoSeoCommand" /> to update a video's SEO metadata.
 /// </summary>
 /// <param name="videoRepository">Repository for video data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="videoDtoService">Builds video projections with their thumbnails resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUpdateVideoSeoHandler(
     IVideoRepository videoRepository,
-    IContentUnitOfWork unitOfWork,
-    IVideoDtoService videoDtoService
+    IVideoDtoService videoDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUpdateVideoSeoCommand, AdminUpdateVideoSeoResult>
 {
     /// <inheritdoc />

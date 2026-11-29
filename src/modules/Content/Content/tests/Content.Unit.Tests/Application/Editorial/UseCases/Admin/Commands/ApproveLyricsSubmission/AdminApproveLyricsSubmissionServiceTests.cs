@@ -28,8 +28,8 @@ public class AdminApproveLyricsSubmissionServiceTests
     {
         _service = new AdminApproveLyricsSubmissionService(
             _submissionRepositoryMock.Object,
-            _lyricsRepositoryMock.Object,
             _categoryRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object,
             TestErrorsFactory.CreateContentI18n()
         );
     }

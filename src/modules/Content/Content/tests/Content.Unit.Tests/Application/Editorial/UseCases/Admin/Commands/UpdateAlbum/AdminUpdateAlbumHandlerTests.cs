@@ -35,8 +35,8 @@ public class AdminUpdateAlbumHandlerTests
         Mock<IFileStorageService> fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUpdateAlbumHandler(
             _albumRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            new AlbumDtoService(fileStorageMock.Object)
+            new AlbumDtoService(fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 

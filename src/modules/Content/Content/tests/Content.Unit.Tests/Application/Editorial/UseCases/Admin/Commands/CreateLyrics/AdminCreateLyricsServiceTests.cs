@@ -27,7 +27,8 @@ public class AdminCreateLyricsServiceTests
         _service = new AdminCreateLyricsService(
             _categoryRepositoryMock.Object,
             _lyricsRepositoryMock.Object,
-            _videoRepositoryMock.Object
+            _videoRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
         );
     }
 

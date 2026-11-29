@@ -14,13 +14,13 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.UploadCategor
 /// </summary>
 /// <param name="categoryRepository">Repository for category data access operations.</param>
 /// <param name="fileStorage">Storage's file contract.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="categoryDtoService">Builds category projections with their posters resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUploadCategoryPosterHandler(
     ICategoryRepository categoryRepository,
     IFileStorageService fileStorage,
-    IContentUnitOfWork unitOfWork,
-    ICategoryDtoService categoryDtoService
+    ICategoryDtoService categoryDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUploadCategoryPosterCommand, AdminUploadCategoryPosterResult>
 {
     /// <inheritdoc />

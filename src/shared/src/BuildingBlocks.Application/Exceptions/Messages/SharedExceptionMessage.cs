@@ -31,6 +31,15 @@ public class SharedExceptionMessage(IStringLocalizer<SharedExceptionMessage> loc
         string.Format(localizer["EntityNotFound"], ResolveEntityLabel(entityName));
 
     /// <summary>
+    /// User-friendly, localized message for content that existed and has been withdrawn, which
+    /// a reader following an old shared link needs told apart from a URL that never resolved.
+    /// </summary>
+    /// <param name="entityName">The entity's technical name (e.g. "Article").</param>
+    /// <returns>A friendly, localized gone message.</returns>
+    public string EntityGone(string entityName) =>
+        string.Format(localizer["EntityGone"], ResolveEntityLabel(entityName));
+
+    /// <summary>
     /// User-friendly, localized "not found" message for a request that matched no API route.
     /// Never echoes the requested method or path — those stay in the exception message for
     /// logs only.

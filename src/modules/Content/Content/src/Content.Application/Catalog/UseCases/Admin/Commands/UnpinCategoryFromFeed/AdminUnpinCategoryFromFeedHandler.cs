@@ -11,12 +11,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.UnpinCategory
 /// content feed. Idempotent: unpinning a category that is not pinned succeeds as a no-op.
 /// </summary>
 /// <param name="categoryRepository">Repository for category data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="categoryDtoService">Builds category projections with their posters resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminUnpinCategoryFromFeedHandler(
     ICategoryRepository categoryRepository,
-    IContentUnitOfWork unitOfWork,
-    ICategoryDtoService categoryDtoService
+    ICategoryDtoService categoryDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminUnpinCategoryFromFeedCommand, AdminUnpinCategoryFromFeedResult>
 {
     /// <inheritdoc />

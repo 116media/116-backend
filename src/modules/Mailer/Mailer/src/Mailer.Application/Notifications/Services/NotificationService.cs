@@ -19,13 +19,13 @@ namespace _116.Mailer.Application.Notifications.Services;
 /// </summary>
 /// <param name="renderer">The notification copy renderer.</param>
 /// <param name="notificationRepository">The notification persistence port.</param>
-/// <param name="unitOfWork">The Mailer module unit of work.</param>
 /// <param name="userLookupService">Resolves the recipient's preferred locale.</param>
+/// <param name="unitOfWork">The Mailer module unit of work.</param>
 public class NotificationService(
     INotificationRenderer renderer,
     INotificationRepository notificationRepository,
-    IMailerUnitOfWork unitOfWork,
-    IUserLookupService userLookupService
+    IUserLookupService userLookupService,
+    IMailerUnitOfWork unitOfWork
 ) : INotificationService
 {
     /// <summary>

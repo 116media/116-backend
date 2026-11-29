@@ -36,8 +36,8 @@ public class AdminUnpinCategoryFromFeedHandlerTests : BaseContentHandlerTest
         _fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminUnpinCategoryFromFeedHandler(
             _categoryRepositoryMock.Object,
-            _unitOfWorkMock.Object,
-            CreateCategoryDtoService(_fileStorageMock.Object)
+            CreateCategoryDtoService(_fileStorageMock.Object),
+            _unitOfWorkMock.Object
         );
     }
 

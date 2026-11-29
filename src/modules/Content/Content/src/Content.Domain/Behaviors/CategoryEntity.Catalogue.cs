@@ -38,7 +38,7 @@ public sealed partial class CategoryEntity
     /// </summary>
     /// <param name="description">The new description.</param>
     /// <returns><c>true</c> if the description changed; otherwise <c>false</c>.</returns>
-    public bool Redescribe(string description)
+    public bool ReviseDescription(string description)
     {
         if (Description == description)
         {
@@ -63,7 +63,7 @@ public sealed partial class CategoryEntity
     /// that omits it. Callers must pass the intended value explicitly.
     /// </param>
     /// <returns><c>true</c> if any flag changed; otherwise <c>false</c>.</returns>
-    public bool Reclassify(bool isGossip, bool isExclusive, bool isDefaultForLyrics)
+    public bool ReviseFeedPlacement(bool isGossip, bool isExclusive, bool isDefaultForLyrics)
     {
         if (IsGossip == isGossip && IsExclusive == isExclusive && IsDefaultForLyrics == isDefaultForLyrics)
         {

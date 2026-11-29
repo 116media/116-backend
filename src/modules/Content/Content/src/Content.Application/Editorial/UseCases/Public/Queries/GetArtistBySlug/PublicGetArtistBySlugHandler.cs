@@ -1,4 +1,5 @@
 using _116.BuildingBlocks.Application.CQRS;
+using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Pagination;
 using _116.Content.Application.Editorial.Services;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetArtistBySlug.Contracts;
@@ -6,6 +7,7 @@ using _116.Content.Application.Shared.DTOs;
 using _116.Content.Application.Shared.Errors;
 using _116.Content.Application.Shared.Repositories;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 
 namespace _116.Content.Application.Editorial.UseCases.Public.Queries.GetArtistBySlug;
 
@@ -19,7 +21,8 @@ namespace _116.Content.Application.Editorial.UseCases.Public.Queries.GetArtistBy
 public class PublicGetArtistBySlugHandler(
     IArtistRepository artistRepository,
     IArtistDtoService artistDtoService,
-    IPublicArtistPageService pageService
+    IPublicArtistPageService pageService,
+    IContentSlugRepository contentSlugRepository
 ) : IQueryHandler<PublicGetArtistBySlugQuery, PublicGetArtistBySlugResult>
 {
     /// <inheritdoc />
@@ -32,6 +35,8 @@ public class PublicGetArtistBySlugHandler(
             slug: query.Slug,
             cancellationToken: cancellationToken
         );
+
+        artist ??= await ResolveRetiredSlugAsync(slug: query.Slug, cancellationToken: cancellationToken);
 
         if (artist is null)
         {
@@ -72,5 +77,31 @@ public class PublicGetArtistBySlugHandler(
         );
 
         return new PublicGetArtistBySlugResult(Artist: artistDto, Totals: totalsDto, Lyrics: lyrics, Videos: videos);
+    }
+
+    /// <summary>
+    /// Looks a slug the live table no longer carries up in the slug history, so a URL shared
+    /// before a rename still reaches its profile. Only runs on the path that would 404 anyway.
+    /// </summary>
+    /// <param name="slug">The slug from the incoming URL.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
+    /// <returns>The profile the retired slug belongs to, or null when the slug was never used.</returns>
+    /// <exception cref="GoneException">Thrown when the slug is known but its profile is deleted.</exception>
+    private async Task<ArtistEntity?> ResolveRetiredSlugAsync(string slug, CancellationToken cancellationToken)
+    {
+        Guid? contentId = await contentSlugRepository.ResolveAsync(
+            contentType: EnumCoreContentType.Artist,
+            slug: slug,
+            cancellationToken: cancellationToken
+        );
+
+        if (contentId is not { } id)
+        {
+            return null;
+        }
+
+        ArtistEntity? record = await artistRepository.GetByIdAsync(id: id, cancellationToken: cancellationToken);
+
+        return record ?? throw ArtistErrors.Gone(id);
     }
 }

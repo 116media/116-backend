@@ -37,8 +37,8 @@ public class AdminVerifyArtistOwnerHandlerTests
         Mock<IFileStorageService> fileStorageMock = MockFileStorageService.Create();
         _handler = new AdminVerifyArtistOwnerHandler(
             _artistRepositoryMock.Object,
-            _unitOfWorkMock.Object,
             new ArtistDtoService(fileStorageMock.Object),
+            _unitOfWorkMock.Object,
             TimeProvider.System
         );
     }

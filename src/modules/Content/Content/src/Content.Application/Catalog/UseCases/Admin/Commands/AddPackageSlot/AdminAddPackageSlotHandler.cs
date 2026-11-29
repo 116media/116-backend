@@ -11,12 +11,12 @@ namespace _116.Content.Application.Catalog.UseCases.Admin.Commands.AddPackageSlo
 /// Handles the <see cref="AdminAddPackageSlotCommand" /> to add a slot to a package.
 /// </summary>
 /// <param name="addSlotService">Service resolving and applying the slot.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="packageDtoService">Service assembling the package DTO.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 public class AdminAddPackageSlotHandler(
     IAdminAddPackageSlotService addSlotService,
-    IContentUnitOfWork unitOfWork,
-    IPackageDtoService packageDtoService
+    IPackageDtoService packageDtoService,
+    IContentUnitOfWork unitOfWork
 ) : ICommandHandler<AdminAddPackageSlotCommand, AdminAddPackageSlotResult>
 {
     /// <inheritdoc />

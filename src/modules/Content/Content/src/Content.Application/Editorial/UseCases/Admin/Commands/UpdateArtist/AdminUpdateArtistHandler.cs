@@ -13,13 +13,13 @@ namespace _116.Content.Application.Editorial.UseCases.Admin.Commands.UpdateArtis
 /// Handles the <see cref="AdminUpdateArtistCommand" /> to update an artist profile's editable fields.
 /// </summary>
 /// <param name="artistRepository">Repository for artist profile data access operations.</param>
-/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="artistDtoService">Builds artist projections with their avatars resolved.</param>
+/// <param name="unitOfWork">Unit of Work for managing database transactions.</param>
 /// <param name="timeProvider">Clock supplying today for the birthdate guard.</param>
 public class AdminUpdateArtistHandler(
     IArtistRepository artistRepository,
-    IContentUnitOfWork unitOfWork,
     IArtistDtoService artistDtoService,
+    IContentUnitOfWork unitOfWork,
     TimeProvider timeProvider
 ) : ICommandHandler<AdminUpdateArtistCommand, AdminUpdateArtistResult>
 {

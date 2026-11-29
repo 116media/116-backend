@@ -2,6 +2,7 @@ using _116.BuildingBlocks.Application.Exceptions;
 using _116.BuildingBlocks.Application.Exceptions.Messages;
 using _116.Content.Application.Editorial.UseCases.Public.Queries.GetArticleBySlug.V1;
 using _116.Content.Domain.Entities;
+using _116.Content.Domain.Enums;
 using _116.Content.Infrastructure.Persistence;
 using _116.Content.TestData.Factories;
 using _116.Content.TestData.Factories.Helpers;
@@ -197,6 +198,86 @@ public class PublicGetArticleBySlugEndpointV1Tests(PostgresFixture db) : BaseApi
         await response.ShouldBeProblem<AuthenticationException>(
             HttpStatusCode.Unauthorized,
             Localized<AuthenticationErrorMessage>(m => m.InvalidUserAuthentication())
+        );
+    }
+
+    [Fact]
+    public async Task GetArticleBySlug_WithARetiredSlug_ReturnsTheArticleUnderItsCurrentSlug()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        ArticleEntity article = await SeedAsync<ContentDbContext, ArticleEntity>(ctx =>
+        {
+            ArticleEntity entity = ArticleFactory.CreatePublished(categoryId);
+            ctx.Articles.Add(entity);
+            ctx.ContentSlugs.Add(
+                ContentSlugEntity.Create(EnumCoreContentType.Article, entity.Id, "a-slug-left-behind")
+            );
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Articles}/a-slug-left-behind");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        PublicGetArticleBySlugResponse body = await response.ReadAsAsync<PublicGetArticleBySlugResponse>();
+        body.Article.Id.Should().Be(article.Id);
+        body.Article.Slug.Should().Be(article.Slug);
+    }
+
+    [Fact]
+    public async Task GetArticleBySlug_WithAnArchivedArticle_ReturnsGone()
+    {
+        // Arrange
+        Guid categoryId = await SeedCategoryAsync();
+        ArticleEntity article = await SeedAsync<ContentDbContext, ArticleEntity>(ctx =>
+        {
+            ArticleEntity entity = ArticleFactory.CreateArchived(categoryId);
+            ctx.Articles.Add(entity);
+            return entity;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Articles}/{article.Slug}");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Article"))
+        );
+    }
+
+    [Fact]
+    public async Task GetArticleBySlug_WhenTheSlugIsKnownButTheArticleIsDeleted_ReturnsGone()
+    {
+        // Arrange
+        var deletedId = Guid.NewGuid();
+        await SeedAsync<ContentDbContext, ContentSlugEntity>(ctx =>
+        {
+            ContentSlugEntity row = ContentSlugEntity.Create(
+                EnumCoreContentType.Article,
+                deletedId,
+                "an-article-that-is-gone"
+            );
+            ctx.ContentSlugs.Add(row);
+            return row;
+        });
+
+        Client.ClearAuthentication();
+
+        // Act
+        var response = await Client.GetAsync($"{ApiRoutes.Public.Articles}/an-article-that-is-gone");
+
+        // Assert
+        await response.ShouldBeProblem<GoneException>(
+            HttpStatusCode.Gone,
+            Localized<SharedExceptionMessage>(m => m.EntityGone("Article"))
         );
     }
 }

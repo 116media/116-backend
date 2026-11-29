@@ -837,8 +837,8 @@ public class VideoEntityTests
         Guid orderItemId = Guid.NewGuid();
 
         // Act
-        video.Recategorize(categoryId: newCategoryId);
-        video.Retitle(title: "Updated Title");
+        video.ReviseCategory(categoryId: newCategoryId);
+        video.ReviseTitle(title: "Updated Title");
         video.ReviseDescription(description: "Updated description");
         video.AssignCommission(customerId: customerId, orderItemId: orderItemId, socialBoost: true);
         video.ReviseSeo(metaTitle: "Updated Meta", metaDescription: "Updated description");
@@ -869,8 +869,8 @@ public class VideoEntityTests
         );
 
         // Act & Assert
-        video.Recategorize(categoryId: CategoryId).Should().BeFalse();
-        video.Retitle(title: video.Title).Should().BeFalse();
+        video.ReviseCategory(categoryId: CategoryId).Should().BeFalse();
+        video.ReviseTitle(title: video.Title).Should().BeFalse();
         video.ReviseDescription(description: Description).Should().BeFalse();
         video.AssignCommission(customerId: null, orderItemId: null, socialBoost: false).Should().BeFalse();
         video.ReviseSeo(metaTitle: null, metaDescription: null).Should().BeFalse();
@@ -1259,5 +1259,48 @@ public class VideoEntityTests
             .ContainSingle()
             .Which.Should()
             .Be(new VideoDeletedEvent(video.Id, thumbnailFileId));
+    }
+
+    [Fact]
+    public void ReviseSlug_WithANewSlug_ShouldMoveTheRecord()
+    {
+        // Arrange
+        var video = VideoEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Video.ValidTitle,
+            "a-slug",
+            AuthorId,
+            Description
+        );
+
+        // Act
+        bool changed = video.ReviseSlug("a-brand-new-slug");
+
+        // Assert
+        changed.Should().BeTrue();
+        video.Slug.Value.Should().Be("a-brand-new-slug");
+    }
+
+    [Fact]
+    public void ReviseSlug_WithTheSameSlug_ShouldReportNoChange()
+    {
+        // Arrange
+        var video = VideoEntity.CreateFree(
+            Guid.NewGuid(),
+            CategoryId,
+            TestConstants.Video.ValidTitle,
+            "a-slug",
+            AuthorId,
+            Description
+        );
+        string current = video.Slug.Value;
+
+        // Act
+        bool changed = video.ReviseSlug(current);
+
+        // Assert
+        changed.Should().BeFalse();
+        video.Slug.Value.Should().Be(current);
     }
 }

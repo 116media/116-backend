@@ -22,7 +22,11 @@ public class AdminCreateArticleServiceTests
 
     public AdminCreateArticleServiceTests()
     {
-        _service = new AdminCreateArticleService(_categoryRepositoryMock.Object, _articleRepositoryMock.Object);
+        _service = new AdminCreateArticleService(
+            _categoryRepositoryMock.Object,
+            _articleRepositoryMock.Object,
+            MockContentSlugRepository.Create().Object
+        );
     }
 
     private static AdminCreateArticleCommand Command(Guid categoryId, Guid? customerId = null)
