@@ -1,6 +1,10 @@
 <Project>
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+
+        <!-- Lets the PackageVersion entries below pin a transitive dependency, which is the
+             only way to lift a vulnerable package that nothing references directly. -->
+        <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     </PropertyGroup>
 
     <ItemGroup>
@@ -39,15 +43,18 @@
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.4" />
         <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="9.10.0" />
         <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.0" />
-        <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.4" />
+        <PackageVersion
+            Include="Microsoft.Extensions.Configuration.Abstractions"
+            Version="9.0.17"
+        />
         <PackageVersion
             Include="Microsoft.Extensions.DependencyInjection.Abstractions"
-            Version="9.0.10"
+            Version="9.0.17"
         />
-        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.0" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.10" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.17" />
+        <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.17" />
         <PackageVersion Include="Microsoft.Extensions.Localization" Version="9.0.17" />
-        <PackageVersion Include="Microsoft.Extensions.Localization.Abstractions" Version="9.0.10" />
+        <PackageVersion Include="Microsoft.Extensions.Localization.Abstractions" Version="9.0.17" />
         <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="9.10.0" />
         <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.2.1" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
@@ -77,5 +84,22 @@
         <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
         <PackageVersion Include="xunit.v3" Version="1.1.0" />
         <PackageVersion Include="xunit.v3.extensibility.core" Version="1.1.0" />
+    </ItemGroup>
+
+    <!-- Transitive security pins. Each lifts a vulnerable package pulled in by something else;
+         none is referenced directly. Drop an entry once the parent ships a patched range. -->
+    <ItemGroup>
+        <!-- GHSA-846f-f764-76mx, via Api. Vulnerable 9.0.0 to 9.0.20. -->
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="9.0.23" />
+
+        <!-- GHSA-q939-rpr3-3284, via Testcontainers. Vulnerable at or below 2025.1.0. -->
+        <PackageVersion Include="SSH.NET" Version="2026.0.1" />
+
+        <!-- GHSA-2m69-gcr7-jv3q, via EntityFrameworkCore.Sqlite. Vulnerable at or below 2.1.11.
+             The family is pinned together so the native lib and its loader stay in step. -->
+        <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+        <PackageVersion Include="SQLitePCLRaw.core" Version="2.1.14" />
+        <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+        <PackageVersion Include="SQLitePCLRaw.provider.e_sqlite3" Version="2.1.14" />
     </ItemGroup>
 </Project>

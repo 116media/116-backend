@@ -29,8 +29,8 @@ public class EmailDispatcher(
             if (!await MayReceiveAsync(message.Class, recipient, cancellationToken))
             {
                 logger.LogDebug(
-                    "{Template} suppressed for a recipient: {Class} is not permitted by their opt-in state.",
-                    message.TemplateName,
+                    "Message suppressed for user {UserId}: {Class} is not permitted by their opt-in state.",
+                    recipient.UserId,
                     message.Class
                 );
                 continue;

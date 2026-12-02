@@ -85,7 +85,7 @@ public sealed class ExceptionHandler(ILogger<ExceptionHandler> logger, Exception
             "Exception {ExceptionType} occurred on {RequestMethod} {RequestPath} at {Timestamp}. "
                 + "TraceId: {TraceId}, User: {UserId}",
             exception.GetType().Name,
-            context.Request.Method,
+            Sanitize(context.Request.Method),
             Sanitize(context.Request.Path),
             DateTime.UtcNow,
             context.TraceIdentifier,
@@ -100,7 +100,7 @@ public sealed class ExceptionHandler(ILogger<ExceptionHandler> logger, Exception
     /// <returns>The value with control characters removed, truncated to a sane length.</returns>
     private static string Sanitize(string? value)
     {
-        // A request path is attacker-controlled: newlines in a flat sink would let one request
+        // The request line is attacker-controlled: newlines in a flat sink would let one request
         // forge extra log entries.
         var cleaned = new string([.. (value ?? string.Empty).Where(character => !char.IsControl(character))]);
 

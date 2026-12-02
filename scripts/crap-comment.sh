@@ -46,8 +46,15 @@ if changed_path and pathlib.Path(changed_path).is_file():
     }
 
 
+# Same filter as scripts/ai-precheck.sh and the CRAP gate in quality.yml. Test code is
+# covered by nothing, so CRAP collapses to complexity squared there; generated migrations
+# carry no coverage rows at all. Neither is a real breach.
+GENERATED = ("/Migrations/", ".g.cs", ".Designer.cs")
+
+
 def production(method):
-    return "/tests/" not in (method.get("filePath") or "").replace("\\", "/")
+    path = (method.get("filePath") or "").replace("\\", "/")
+    return "/tests/" not in path and not any(part in path for part in GENERATED)
 
 
 def touched(method):

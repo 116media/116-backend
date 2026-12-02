@@ -13,3 +13,6 @@ paths-ignore:
     - '**/Migrations/**'
     # Emitted by the [GeneratedRegex] source generator.
     - '**/*.g.cs'
+    # Source generator output lands under obj/, which is build artefact, not source.
+    - '**/obj/**'
+    - '**/bin/**'
