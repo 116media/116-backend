@@ -148,53 +148,6 @@ public class TagsQueryBuilder : ITagsQueryBuilder
     }
 
     /// <summary>
-    /// The usage the ranking measures: the requested content kind alone, or the three kinds
-    /// together, counted published-only or across every association.
-    /// </summary>
-    private Expression<Func<TagEntity, int>> Usage(ContentDbContext context)
-    {
-        if (!_publishedOnly)
-        {
-            return _contentType switch
-            {
-                EnumCoreContentType.Article => tag => context.ArticleTags.Count(at => at.TagId == tag.Id),
-                EnumCoreContentType.Video => tag => context.VideoTags.Count(vt => vt.TagId == tag.Id),
-                EnumCoreContentType.Lyrics => tag => context.LyricsTags.Count(lt => lt.TagId == tag.Id),
-                _ => tag =>
-                    context.ArticleTags.Count(at => at.TagId == tag.Id)
-                    + context.VideoTags.Count(vt => vt.TagId == tag.Id)
-                    + context.LyricsTags.Count(lt => lt.TagId == tag.Id),
-            };
-        }
-
-        return _contentType switch
-        {
-            EnumCoreContentType.Article => tag =>
-                context.Articles.Count(article =>
-                    article.Status == EnumContentStatus.Published && article.Tags.Any(at => at.TagId == tag.Id)
-                ),
-            EnumCoreContentType.Video => tag =>
-                context.Videos.Count(video =>
-                    video.Status == EnumContentStatus.Published && video.Tags.Any(vt => vt.TagId == tag.Id)
-                ),
-            EnumCoreContentType.Lyrics => tag =>
-                context.Lyrics.Count(lyrics =>
-                    lyrics.Status == EnumContentStatus.Published && lyrics.Tags.Any(lt => lt.TagId == tag.Id)
-                ),
-            _ => tag =>
-                context.Articles.Count(article =>
-                    article.Status == EnumContentStatus.Published && article.Tags.Any(at => at.TagId == tag.Id)
-                )
-                + context.Videos.Count(video =>
-                    video.Status == EnumContentStatus.Published && video.Tags.Any(vt => vt.TagId == tag.Id)
-                )
-                + context.Lyrics.Count(lyrics =>
-                    lyrics.Status == EnumContentStatus.Published && lyrics.Tags.Any(lt => lt.TagId == tag.Id)
-                ),
-        };
-    }
-
-    /// <summary>
     /// Counts the content of each kind that carries the tag, published only or every
     /// association, as correlated subqueries of the same statement.
     /// </summary>

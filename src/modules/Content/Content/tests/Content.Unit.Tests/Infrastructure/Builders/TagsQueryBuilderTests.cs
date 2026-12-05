@@ -203,6 +203,54 @@ public class TagsQueryBuilderTests : IDisposable
         result[0].Tag.Id.Should().Be(videoHeavy.Id);
     }
 
+    [Fact]
+    public async Task Build_WithUsageOrderAndArticleContentType_ShouldRankOnArticleCountsAlone()
+    {
+        // Arrange
+        TagEntity articleHeavy = await SeedTagAsync("Zebra");
+        TagEntity videoHeavy = await SeedTagAsync("Alpha");
+        await SeedArticleTagAsync(articleHeavy.Id);
+        await SeedArticleTagAsync(articleHeavy.Id);
+        await SeedArticleTagAsync(videoHeavy.Id);
+        await SeedVideoTagAsync(videoHeavy.Id);
+        await SeedVideoTagAsync(videoHeavy.Id);
+        await SeedVideoTagAsync(videoHeavy.Id);
+
+        // Act
+        List<TagCountRow> result = await new TagsQueryBuilder()
+            .WithContentType(EnumCoreContentType.Article)
+            .WithOrder(EnumTagOrder.Usage)
+            .Build(_context)
+            .ToListAsync();
+
+        // Assert — the heavier video count must not outrank the article leader.
+        result[0].Tag.Id.Should().Be(articleHeavy.Id);
+    }
+
+    [Fact]
+    public async Task Build_WithUsageOrderAndLyricsContentType_ShouldRankOnLyricsCountsAlone()
+    {
+        // Arrange
+        TagEntity lyricsHeavy = await SeedTagAsync("Zebra");
+        TagEntity articleHeavy = await SeedTagAsync("Alpha");
+        await SeedLyricsTagAsync(lyricsHeavy.Id);
+        await SeedLyricsTagAsync(lyricsHeavy.Id);
+        await SeedLyricsTagAsync(articleHeavy.Id);
+        await SeedArticleTagAsync(articleHeavy.Id);
+        await SeedArticleTagAsync(articleHeavy.Id);
+        await SeedArticleTagAsync(articleHeavy.Id);
+
+        // Act
+        List<TagCountRow> result = await new TagsQueryBuilder()
+            .WithContentType(EnumCoreContentType.Lyrics)
+            .WithOrder(EnumTagOrder.Usage)
+            .Build(_context)
+            .ToListAsync();
+
+        // Assert — the heavier article count must not outrank the lyrics leader.
+        result[0].Tag.Id.Should().Be(lyricsHeavy.Id);
+    }
+
     #endregion
 
     private async Task<Guid> SeedCategoryAsync()

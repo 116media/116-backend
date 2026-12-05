@@ -156,6 +156,88 @@ public class TagRepositoryTests : BaseRepositoryTest
     }
 
     [Fact]
+    public async Task GetAllAsync_WithLyricsContentType_ReturnsOnlyLyricsAssociatedTags()
+    {
+        await using var seedContext = CreateDbContext<ContentDbContext>();
+        var contentType = ContentTypeFactory.Create();
+        var category = CategoryFactory.Create(contentType.Id);
+        var article = ArticleFactory.Create(category.Id);
+        var lyrics = LyricsFactory.Create(category.Id);
+        var articleTag = TagFactory.Create("AllTagsArticleSide", "all-tags-article-side");
+        var lyricsTag = TagFactory.Create("AllTagsLyricsOnly", "all-tags-lyrics-only");
+        seedContext.ContentTypes.Add(contentType);
+        seedContext.Categories.Add(category);
+        seedContext.Articles.Add(article);
+        seedContext.Lyrics.Add(lyrics);
+        seedContext.Tags.AddRange(articleTag, lyricsTag);
+        article.ReplaceTags([.. article.Tags.Select(t => t.TagId), articleTag.Id]);
+        lyrics.ReplaceTags([.. lyrics.Tags.Select(t => t.TagId), lyricsTag.Id]);
+        await seedContext.SaveChangesAsync();
+
+        var repo = Resolve<ITagRepository>();
+
+        var result = await repo.GetAllAsync(search: null, contentType: EnumCoreContentType.Lyrics);
+
+        result.Should().Contain(r => r.Tag.Id == lyricsTag.Id);
+        result.Should().NotContain(r => r.Tag.Id == articleTag.Id);
+    }
+
+    [Theory]
+    [InlineData(EnumCoreContentType.Short)]
+    [InlineData(EnumCoreContentType.Custom)]
+    public async Task GetAllAsync_WithUntaggableContentType_ReturnsNothing(EnumCoreContentType contentType)
+    {
+        await using var seedContext = CreateDbContext<ContentDbContext>();
+        var type = ContentTypeFactory.Create();
+        var category = CategoryFactory.Create(type.Id);
+        var article = ArticleFactory.Create(category.Id);
+        var tag = TagFactory.Create($"Untaggable{contentType}", $"untaggable-{contentType}".ToLowerInvariant());
+        seedContext.ContentTypes.Add(type);
+        seedContext.Categories.Add(category);
+        seedContext.Articles.Add(article);
+        seedContext.Tags.Add(tag);
+        article.ReplaceTags([.. article.Tags.Select(t => t.TagId), tag.Id]);
+        await seedContext.SaveChangesAsync();
+
+        var repo = Resolve<ITagRepository>();
+
+        var result = await repo.GetAllAsync(search: null, contentType: contentType);
+
+        // These kinds carry no tag associations, so the vocabulary is empty rather than whole.
+        result.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetPopularAsync_WithLyricsContentType_RanksOnLyricsCountsAlone()
+    {
+        await using var seedContext = CreateDbContext<ContentDbContext>();
+        var contentType = ContentTypeFactory.Create();
+        var category = CategoryFactory.Create(contentType.Id);
+        var firstLyrics = LyricsFactory.Create(category.Id);
+        var secondLyrics = LyricsFactory.Create(category.Id);
+        var article = ArticleFactory.Create(category.Id);
+        var lyricsHeavy = TagFactory.Create("PopularLyricsHeavy", "popular-lyrics-heavy");
+        var articleHeavy = TagFactory.Create("PopularArticleHeavy", "popular-article-heavy");
+        seedContext.ContentTypes.Add(contentType);
+        seedContext.Categories.Add(category);
+        seedContext.Lyrics.AddRange(firstLyrics, secondLyrics);
+        seedContext.Articles.Add(article);
+        seedContext.Tags.AddRange(lyricsHeavy, articleHeavy);
+        firstLyrics.ReplaceTags([lyricsHeavy.Id]);
+        secondLyrics.ReplaceTags([lyricsHeavy.Id]);
+        article.ReplaceTags([.. article.Tags.Select(t => t.TagId), articleHeavy.Id]);
+        await seedContext.SaveChangesAsync();
+
+        var repo = Resolve<ITagRepository>();
+
+        var result = await repo.GetPopularAsync(limit: null, contentType: EnumCoreContentType.Lyrics);
+
+        // The article leader carries no lyrics association, so it must not surface first.
+        result.Should().NotBeEmpty();
+        result[0].Tag.Id.Should().Be(lyricsHeavy.Id);
+    }
+
+    [Fact]
     public async Task GetAllAsync_WithSearchAndContentType_ComposesBothFilters()
     {
         await using var seedContext = CreateDbContext<ContentDbContext>();

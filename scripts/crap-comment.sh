@@ -26,6 +26,7 @@ fi
 
 python3 - "$REPORT" "$CHANGED" "$OUT" "$REPO" "$SHA" <<'PY'
 import json
+from statistics import mean, median
 import pathlib
 import sys
 
@@ -35,10 +36,10 @@ sha = sys.argv[5] if len(sys.argv) > 5 else ""
 
 report = json.loads(pathlib.Path(report_path).read_text())
 threshold = report.get("threshold", 30)
-stats = report.get("stats", {})
 
 changed = set()
-if changed_path and pathlib.Path(changed_path).is_file():
+changed_known = bool(changed_path) and pathlib.Path(changed_path).is_file()
+if changed_known:
     changed = {
         line.strip().replace("\\", "/")
         for line in pathlib.Path(changed_path).read_text().splitlines()
@@ -57,14 +58,27 @@ def production(method):
     return "/tests/" not in path and not any(part in path for part in GENERATED)
 
 
+# crap-mark-unmatched.sh flags methods whose coverage the tool could not attribute.
+# They read 0% and so score as complexity squared, which is not a real breach.
+def scorable(method):
+    return production(method) and method.get("coverageMatched", True)
+
+
 def touched(method):
-    if not changed:
+    # No list at all means the diff could not be read, so fall back to reporting
+    # everything. An empty list is a real answer: this PR changed no C#.
+    if not changed_known:
         return True
+    if not changed:
+        return False
     path = (method.get("filePath") or "").replace("\\", "/")
     return any(path.endswith(c) or c.endswith(path) for c in changed)
 
 
-crappy = [m for m in report.get("methods", []) if m.get("isCrappy") and production(m)]
+analysed = [m for m in report.get("methods", []) if scorable(m)]
+unmatched = [m for m in report.get("methods", []) if production(m) and not m.get("coverageMatched", True)]
+crappy = [m for m in analysed if m.get("isCrappy")]
+scores = [m.get("crap", 0) for m in analysed] or [0]
 in_diff = [m for m in crappy if touched(m)]
 in_diff.sort(key=lambda m: -m.get("crap", 0))
 
@@ -74,15 +88,18 @@ lines = [
     "",
     "### 🧪 CRAP",
     "",
-    f"`{stats.get('methodCount', 0):,}` methods analysed · "
-    f"average **{stats.get('averageCrap', 0):.1f}** · median **{stats.get('medianCrap', 0):.0f}** · "
-    f"**{len(crappy)}** above the threshold of {threshold}.",
+    f"`{len(analysed):,}` production methods analysed · "
+    f"average **{mean(scores):.1f}** · median **{median(scores):.0f}** · "
+    f"**{len(crappy)}** above the threshold of {threshold}."
+    + (f" `{len(unmatched):,}` skipped, coverage not attributable." if unmatched else ""),
     "",
 ]
 
 if not in_diff:
     lines += [
-        "No method this PR touches exceeds the threshold. ✅",
+        "No C# changed in this pull request. ✅"
+        if changed_known and not changed
+        else "No method this PR touches exceeds the threshold. ✅",
         "",
     ]
 else:

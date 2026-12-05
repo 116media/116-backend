@@ -28,6 +28,8 @@ An evaluation and a teaching guide. Read `01-verdict.md` first: it answers
 | 19 | [search-read-model.md](19-search-read-model.md) | The event-driven search projection, tsvector, reconcile job |
 | 20 | [business-subsystems.md](20-business-subsystems.md) | Commerce, lyrics voting, artists, interactions, the real effort |
 | 21 | [existing-docs-and-planned-work.md](21-existing-docs-and-planned-work.md) | Your own audit, the 11 open stages, the unbuilt Ads module |
+| 22 | [warrior-fanbase.md](22-warrior-fanbase.md) | The new product, and why Spring is the right call for it |
+| 23 | [share-links-and-deep-linking.md](23-share-links-and-deep-linking.md) | Social cards, universal links, and why slugs stop mattering |
 
 ## The one-paragraph summary
 
